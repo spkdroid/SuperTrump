@@ -103,7 +103,7 @@
               </div>
             </div>
             <v-btn
-              v-if="canManage(game)"
+              v-if="store.isAdmin"
               icon="mdi-delete-outline"
               size="x-small"
               variant="text"
@@ -185,6 +185,18 @@
               @click.stop="$router.push(`/games/${game.id}`)"
             >
               {{ game.status === 'active' ? 'Play' : 'View' }}
+            </v-btn>
+            <v-btn
+              v-if="game.status === 'active'"
+              class="ml-2"
+              color="info"
+              size="small"
+              variant="outlined"
+              rounded="lg"
+              prepend-icon="mdi-television-play"
+              @click.stop="$router.push(`/games/${game.id}/live`)"
+            >
+              Live
             </v-btn>
           </div>
           </v-card>

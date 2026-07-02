@@ -33,6 +33,18 @@ async function requireUser(req, res, next) {
   }
 }
 
+function requireAdmin(req, res, next) {
+  if (!req.authUser) {
+    return res.status(401).json({ error: 'Login required' });
+  }
+
+  if (req.authUser.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+
+  return next();
+}
+
 function canManageGame(user, gameOwnerUserId) {
   return Boolean(user && (user.role === 'admin' || user.id === gameOwnerUserId));
 }
@@ -42,5 +54,6 @@ module.exports = {
   normalizeUsername,
   fetchUserByUsername,
   requireUser,
+  requireAdmin,
   canManageGame,
 };

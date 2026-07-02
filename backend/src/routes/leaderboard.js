@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const { pool } = require('../db');
+const { comparePlayers, decoratePlayer } = require('../utils/ranking');
 
 // GET /api/leaderboard  – overall rankings
 router.get('/', async (_req, res, next) => {
@@ -19,7 +20,9 @@ router.get('/', async (_req, res, next) => {
        FROM players p
        ORDER BY rank, p.name`
     );
-    res.json(result.rows);
+    const decorated = result.rows.map((row) => decoratePlayer(row));
+    decorated.sort(comparePlayers);
+    res.json(decorated.map((row, idx) => ({ ...row, rank: idx + 1 })));
   } catch (err) { next(err); }
 });
 

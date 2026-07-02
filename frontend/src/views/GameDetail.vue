@@ -379,7 +379,7 @@
           </v-col>
         </v-row>
 
-        <RoundHistory :rounds="rounds" :can-manage="canManageGame" @delete="onRoundDeleted" />
+        <RoundHistory :rounds="rounds" :can-delete="store.isAdmin" @delete="onRoundDeleted" />
       </template>
     </div>
 

@@ -1,7 +1,8 @@
 const router = require('express').Router();
 const { pool } = require('../db');
 const { calculateScores } = require('../scoring');
-const { requireUser, canManageGame } = require('../middleware/auth');
+const { requireUser, requireAdmin, canManageGame } = require('../middleware/auth');
+const { publishGameEvent, streamGameEvents } = require('../live-events');
 
 const GAME_WITH_PLAYERS = `
   SELECT g.*,
@@ -62,6 +63,11 @@ router.get('/', async (req, res, next) => {
     );
     res.json(result.rows);
   } catch (err) { next(err); }
+});
+
+// GET /api/games/:id/stream
+router.get('/:id/stream', (req, res) => {
+  streamGameEvents(req, res);
 });
 
 // GET /api/games/:id
@@ -135,6 +141,12 @@ router.post('/', requireUser, async (req, res, next) => {
       `${GAME_WITH_PLAYERS} WHERE g.id = $1 GROUP BY g.id, ou.id`,
       [game.id]
     );
+    publishGameEvent(game.id, {
+      type: 'game_created',
+      title: `${full.rows[0].name} created`,
+      subtitle: `${game.num_players} players joined`,
+      game: full.rows[0],
+    });
     res.status(201).json(full.rows[0]);
   } catch (err) {
     await client.query('ROLLBACK');
@@ -160,20 +172,32 @@ router.put('/:id', requireUser, async (req, res, next) => {
       [name?.trim() || null, req.params.id]
     );
     if (!result.rows.length) return res.status(404).json({ error: 'Game not found' });
+    const full = await pool.query(
+      `${GAME_WITH_PLAYERS} WHERE g.id = $1 GROUP BY g.id, ou.id`,
+      [req.params.id]
+    );
+    publishGameEvent(req.params.id, {
+      type: 'game_updated',
+      title: 'Game updated',
+      subtitle: full.rows[0]?.name || 'Game details changed',
+      game: full.rows[0] || null,
+    });
     res.json(result.rows[0]);
   } catch (err) { next(err); }
 });
 
 // DELETE /api/games/:id
-router.delete('/:id', requireUser, async (req, res, next) => {
+router.delete('/:id', requireUser, requireAdmin, async (req, res, next) => {
   try {
-    const game = await getGameOwner(req.params.id);
-    if (denyIfCannotManage(req, res, game)) return;
-
     const result = await pool.query(
       `DELETE FROM games WHERE id = $1 RETURNING id`, [req.params.id]
     );
     if (!result.rows.length) return res.status(404).json({ error: 'Game not found' });
+    publishGameEvent(req.params.id, {
+      type: 'game_deleted',
+      title: 'Game deleted',
+      subtitle: `Game ${req.params.id} removed`,
+    });
     res.json({ message: 'Game deleted' });
   } catch (err) { next(err); }
 });
@@ -217,6 +241,10 @@ router.post('/:id/complete', requireUser, async (req, res, next) => {
       [winner?.player_id || null, req.params.id]
     );
 
+    const winnerPlayerRes = winner?.player_id
+      ? await client.query(`SELECT name FROM players WHERE id = $1`, [winner.player_id])
+      : { rows: [] };
+
     // Update global player stats
     const gpRes = await client.query(
       `SELECT player_id, current_score FROM game_players WHERE game_id = $1`,
@@ -241,6 +269,17 @@ router.post('/:id/complete', requireUser, async (req, res, next) => {
         `${GAME_WITH_PLAYERS} WHERE g.id = $1 GROUP BY g.id, ou.id`,
         [req.params.id]
       );
+      publishGameEvent(req.params.id, {
+        type: 'game_completed',
+        title: `${full.rows[0]?.name || 'Game'} completed`,
+        subtitle: winner
+          ? `Winner ${winnerPlayerRes.rows[0]?.name || winner.player_id} · ${winner.current_score >= 0 ? '+' : ''}${winner.current_score}`
+          : 'Game completed',
+        winner_id: winner?.player_id || null,
+        winner_score: winner?.current_score || 0,
+        winner_name: winnerPlayerRes.rows[0]?.name || null,
+        game: full.rows[0] || null,
+      });
       res.json(full.rows[0]);
     } catch (err) {
       await client.query('ROLLBACK');
@@ -346,7 +385,26 @@ router.post('/:id/rounds', requireUser, async (req, res, next) => {
       [roundNumber, gameId]
     );
 
+      const bidderRes = await client.query(
+        `SELECT name FROM players WHERE id = $1`,
+        [bidderId]
+      );
+
       await client.query('COMMIT');
+      publishGameEvent(gameId, {
+        type: bidWon ? 'round_won' : 'round_lost',
+        title: `${bidderRes.rows[0]?.name || 'Bidder'} ${bidWon ? 'won' : 'lost'} round ${roundNumber}`,
+        subtitle: `Bid ${bid} ${bidType} · ${bidWon ? 'bidding side won' : 'bidding side lost'}`,
+        round_id: round.id,
+        round_number: roundNumber,
+        bid_amount: bid,
+        bid_type: bidType,
+        bid_won: bidWon,
+        bidder_id: bidderId,
+        bidder_name: bidderRes.rows[0]?.name || null,
+        points_won_by_bidding_team: pts,
+        round,
+      });
       res.status(201).json(round);
     } catch (err) {
       await client.query('ROLLBACK');

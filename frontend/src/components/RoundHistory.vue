@@ -104,7 +104,7 @@
           </td>
           <td class="pr-5 text-right">
             <v-btn
-              v-if="props.canManage"
+              v-if="props.canDelete"
               icon="mdi-delete-outline"
               size="x-small"
               variant="text"
@@ -174,7 +174,7 @@
     </v-table>
 
     <!-- Delete Confirm -->
-    <v-dialog v-if="props.canManage" v-model="deleteDialog" max-width="380">
+    <v-dialog v-if="props.canDelete" v-model="deleteDialog" max-width="380">
       <v-card color="surface" rounded="xl">
         <v-card-title class="pa-5 pb-3">
           <v-icon color="error" class="mr-2">mdi-undo</v-icon>
@@ -202,7 +202,7 @@ import PartnerCardFace from '@/components/PartnerCardFace.vue'
 
 const props = defineProps({
   rounds: { type: Array, default: () => [] },
-  canManage: { type: Boolean, default: true },
+  canDelete: { type: Boolean, default: true },
 })
 const emit  = defineEmits(['delete'])
 
@@ -226,7 +226,7 @@ function suitLabel(s) { return SUIT_META[s]?.label || '—' }
 function partnerCards(round) { return parsePartnerCards(round?.partner_cards_asked || '') }
 
 function confirmDelete(round) {
-  if (!props.canManage) return
+  if (!props.canDelete) return
   deletingRound.value = round
   deleteDialog.value = true
 }
