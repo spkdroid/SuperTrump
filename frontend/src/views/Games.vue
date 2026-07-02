@@ -436,8 +436,9 @@ watch(() => store.dataRefreshToken, async () => {
 
 <style scoped>
 .games-filter-toggle {
-  border: 1px solid var(--st-panel-border);
-  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--st-border);
+  background: var(--st-surface) !important;
+  box-shadow: var(--st-shadow-panel);
 }
 
 .games-search {

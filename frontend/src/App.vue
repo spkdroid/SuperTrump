@@ -85,6 +85,18 @@
         <v-icon start size="14">mdi-cards</v-icon>
         Live Scoring
       </v-chip>
+      <v-tooltip :text="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'">
+        <template #activator="{ props }">
+          <v-btn
+            v-bind="props"
+            :icon="isDarkMode ? 'mdi-weather-sunny' : 'mdi-weather-night'"
+            variant="text"
+            color="primary"
+            class="mr-1"
+            @click="toggleTheme"
+          />
+        </template>
+      </v-tooltip>
       <v-tooltip :text="soundEnabled ? 'Sound on' : 'Sound muted'">
         <template #activator="{ props }">
           <v-btn
@@ -146,21 +158,25 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useTheme } from 'vuetify'
 import { useAppStore } from '@/store'
 import { bindTapSounds, soundEnabled, toggleSound } from '@/utils/sound'
 
 const store       = useAppStore()
 const route       = useRoute()
 const router      = useRouter()
+const theme       = useTheme()
 const drawer      = ref(true)
 const rail        = ref(false)
 const rulesDialog = ref(false)
+const themeName   = ref('supertrump-light')
 
 let unbindTapSounds = null
 
 const isLoginRoute = computed(() => route.name === 'Login')
+const isDarkMode = computed(() => theme.global.name.value === 'supertrump-dark')
 
 const navItems = [
   { icon: 'mdi-view-dashboard-outline', title: 'Dashboard',   to: '/'            },
@@ -189,12 +205,31 @@ function doLogout() {
   router.push('/login')
 }
 
+function applyTheme(name) {
+  const next = name === 'supertrump-dark' ? 'supertrump-dark' : 'supertrump-light'
+  theme.global.name.value = next
+  document.documentElement.dataset.theme = next === 'supertrump-dark' ? 'dark' : 'light'
+  localStorage.setItem('st-theme', next)
+}
+
+function toggleTheme() {
+  themeName.value = isDarkMode.value ? 'supertrump-light' : 'supertrump-dark'
+}
+
 onMounted(() => {
+  const savedTheme = localStorage.getItem('st-theme')
+  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
+  themeName.value = savedTheme || (prefersDark ? 'supertrump-dark' : 'supertrump-light')
+  applyTheme(themeName.value)
   unbindTapSounds = bindTapSounds()
 })
 
 onBeforeUnmount(() => {
   unbindTapSounds?.()
+})
+
+watch(themeName, (next) => {
+  applyTheme(next)
 })
 </script>
 
@@ -213,11 +248,13 @@ onBeforeUnmount(() => {
 
 /* ── Nav Drawer brand header ─────────────────────────────── */
 .nav-drawer {
-  border-right: 1px solid var(--st-panel-border) !important;
+  border-right: 1px solid var(--st-border) !important;
 }
 
 .st-drawer-surface {
-  box-shadow: 0 2px 14px rgba(16, 24, 40, 0.06);
+  box-shadow: var(--st-elevated-shadow);
+  background: var(--st-drawer-bg) !important;
+  backdrop-filter: blur(14px);
 }
 
 .nav-brand {
@@ -273,6 +310,7 @@ onBeforeUnmount(() => {
   color: rgb(var(--v-theme-on-surface));
   line-height: 1.2;
   white-space: nowrap;
+  font-family: var(--st-font-display);
 }
 .brand-tagline {
   font-size: 10px;
@@ -298,13 +336,13 @@ onBeforeUnmount(() => {
 
 /* App bar bottom accent */
 .app-bar-border {
-  border-bottom: 1px solid var(--st-panel-border) !important;
+  border-bottom: 1px solid var(--st-border) !important;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
 }
 
 .st-topbar {
-  background: rgba(255, 255, 255, 0.9) !important;
-  backdrop-filter: blur(12px);
+  background: var(--st-topbar-bg) !important;
+  backdrop-filter: blur(14px);
 }
 
 /* Brand transition */

@@ -370,11 +370,13 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useTheme } from 'vuetify'
 import { gamesAPI, playersAPI } from '@/api'
 import { buildChartSeries } from '@/utils/scoring'
 
 const route  = useRoute()
 const router = useRouter()
+const theme  = useTheme()
 const gameId = ref(route.params.id)
 
 const loading     = ref(true)
@@ -406,6 +408,8 @@ function cornerRank(idx) {
 function bidWinPct(e) {
   return e.times_bidder > 0 ? Math.round(e.bids_won / e.times_bidder * 100) : 0
 }
+
+const isDarkMode = computed(() => theme.global.name.value === 'supertrump-dark')
 
 const liveStats = computed(() => {
   const leader = leaderboard.value[0]
@@ -577,15 +581,15 @@ const chartData = computed(() => {
 
 const chartOptions = computed(() => ({
   chart:   { background: 'transparent', toolbar: { show: false }, animations: { enabled: false } },
-  theme:   { mode: 'light' },
+  theme:   { mode: isDarkMode.value ? 'dark' : 'light' },
   colors:  chartData.value.colors,
   stroke:  { curve: 'smooth', width: 2 },
   markers: { size: 3 },
-  xaxis:   { categories: chartData.value.categories, labels: { style: { colors: '#64748B', fontSize: '10px' } } },
-  yaxis:   { labels: { style: { colors: '#64748B', fontSize: '10px' }, formatter: v => (v >= 0 ? `+${v}` : `${v}`) } },
-  grid:    { borderColor: '#D6E6FF' },
-  legend:  { labels: { colors: '#1E3A8A' }, fontSize: '11px' },
-  tooltip: { theme: 'light' },
+  xaxis:   { categories: chartData.value.categories, labels: { style: { colors: isDarkMode.value ? '#A8B4C7' : '#64748B', fontSize: '10px' } } },
+  yaxis:   { labels: { style: { colors: isDarkMode.value ? '#A8B4C7' : '#64748B', fontSize: '10px' }, formatter: v => (v >= 0 ? `+${v}` : `${v}`) } },
+  grid:    { borderColor: isDarkMode.value ? '#27324A' : '#D6E6FF' },
+  legend:  { labels: { colors: isDarkMode.value ? '#E7EDF8' : '#1E3A8A' }, fontSize: '11px' },
+  tooltip: { theme: isDarkMode.value ? 'dark' : 'light' },
 }))
 
 async function fetchAll(quiet = false) {
@@ -663,6 +667,7 @@ watch(() => route.params.id, async (nextId) => {
 .live-scores-root {
   min-height: 100vh;
   background: transparent;
+  color: var(--st-text);
 }
 
 .full-height-center {
@@ -674,7 +679,8 @@ watch(() => route.params.id, async (nextId) => {
 }
 
 .match-picker-card {
-  border: 1px solid rgba(var(--st-primary-rgb), 0.16);
+  border: 1px solid var(--st-border);
+  background: var(--st-surface) !important;
 }
 
 .match-strip {
@@ -689,7 +695,8 @@ watch(() => route.params.id, async (nextId) => {
 
 .live-event-card {
   margin: 12px 16px 0;
-  border: 1px solid rgba(var(--st-primary-rgb), 0.16);
+  border: 1px solid var(--st-border);
+  background: var(--st-surface) !important;
   animation: live-rise 0.35s ease;
 }
 
@@ -702,9 +709,9 @@ watch(() => route.params.id, async (nextId) => {
   align-items: center;
   gap: 12px;
   padding: 14px 16px 10px;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--st-topbar-bg);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--st-panel-border);
+  border-bottom: 1px solid var(--st-border);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -717,8 +724,8 @@ watch(() => route.params.id, async (nextId) => {
   margin: 12px 16px 4px;
   padding: 14px 18px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(var(--st-primary-rgb), 0.08) 0%, rgba(var(--st-secondary-rgb), 0.07) 100%);
-  border: 1px solid rgba(var(--st-primary-rgb), 0.2);
+  background: linear-gradient(135deg, var(--st-soft-fill) 0%, var(--st-soft-fill-strong) 100%);
+  border: 1px solid var(--st-border);
 }
 
 .live-stats-strip {
@@ -727,6 +734,8 @@ watch(() => route.params.id, async (nextId) => {
 
 .live-stat-card {
   min-height: 108px;
+  background: var(--st-surface) !important;
+  border: 1px solid var(--st-border);
 }
 
 .lh-left {
@@ -784,11 +793,11 @@ watch(() => route.params.id, async (nextId) => {
   position: relative;
   aspect-ratio: 5 / 7;
   border-radius: 16px;
-  background: linear-gradient(170deg, #ffffff 0%, #f8fbff 56%, #edf4ff 100%);
-  border: 1.5px solid color-mix(in srgb, var(--suit-color) 30%, #dbeafe);
+  background: linear-gradient(170deg, var(--st-surface) 0%, var(--st-surface-elevated) 56%, color-mix(in srgb, var(--st-surface-elevated) 82%, var(--st-bg)) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--suit-color) 24%, var(--st-border));
   box-shadow:
-    0 8px 18px rgba(37, 99, 235, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 8px 18px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
   cursor: pointer;
   overflow: hidden;
   transition: transform 0.22s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.22s;
@@ -800,22 +809,22 @@ watch(() => route.params.id, async (nextId) => {
 .playing-card:hover {
   transform: translateY(-8px) rotate(-1deg);
   box-shadow:
-    0 20px 34px rgba(37, 99, 235, 0.22),
+    0 20px 34px rgba(15, 23, 42, 0.14),
     0 0 20px color-mix(in srgb, var(--suit-color) 20%, transparent);
 }
 
 .pcard-leader {
-  border-color: rgba(var(--st-primary-rgb), 0.46) !important;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.2) !important;
+  border-color: color-mix(in srgb, var(--st-primary-rgb) 46%, var(--st-border)) !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14) !important;
 }
 
 .pcard-leader:hover {
-  box-shadow: 0 24px 38px rgba(37, 99, 235, 0.28) !important;
+  box-shadow: 0 24px 38px rgba(15, 23, 42, 0.22) !important;
 }
 
 .pcard-flash {
   animation: card-flash 1.1s ease;
-  box-shadow: 0 0 0 2px rgba(var(--st-primary-rgb), 0.16), 0 18px 28px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 0 0 2px rgba(var(--st-primary-rgb), 0.16), 0 18px 28px rgba(15, 23, 42, 0.18);
 }
 
 .pc-corner {
@@ -936,7 +945,7 @@ watch(() => route.params.id, async (nextId) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(var(--st-primary-rgb), 0.08);
+  background: var(--st-soft-fill);
   border-radius: 7px;
   padding: 4px 7px;
   min-width: 34px;
@@ -967,8 +976,8 @@ watch(() => route.params.id, async (nextId) => {
   gap: 10px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(var(--st-primary-rgb), 0.04);
-  border: 1px solid rgba(var(--st-primary-rgb), 0.12);
+  background: var(--st-soft-fill);
+  border: 1px solid var(--st-border);
   animation: feed-pop 0.32s ease;
 }
 
@@ -988,8 +997,8 @@ watch(() => route.params.id, async (nextId) => {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(6px);
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1003,9 +1012,9 @@ watch(() => route.params.id, async (nextId) => {
   max-height: 90vh;
   overflow-y: auto;
   border-radius: 24px;
-  background: linear-gradient(160deg, #ffffff 0%, #f6faff 60%, #eaf2ff 100%);
+  background: linear-gradient(160deg, var(--st-surface) 0%, var(--st-surface-elevated) 60%, color-mix(in srgb, var(--st-surface-elevated) 80%, var(--st-bg)) 100%);
   border: 2px solid var(--player-color);
-  box-shadow: 0 0 60px rgba(37, 99, 235, 0.2), 0 0 24px color-mix(in srgb, var(--player-color) 24%, transparent);
+  box-shadow: 0 0 60px rgba(15, 23, 42, 0.22), 0 0 24px color-mix(in srgb, var(--player-color) 24%, transparent);
   padding: 28px 24px 24px;
   text-align: center;
   display: flex;
@@ -1054,20 +1063,20 @@ watch(() => route.params.id, async (nextId) => {
 .focus-glow-ring {
   padding: 4px;
   border-radius: 20px;
-  background: linear-gradient(135deg, var(--player-color), #2563eb, #0ea5e9);
+  background: linear-gradient(135deg, var(--player-color), rgb(var(--st-primary-rgb)), rgb(var(--st-secondary-rgb)));
 }
 
 .focus-avatar-initial {
   font-size: 2.4rem;
   font-weight: 900;
-  color: rgba(15, 23, 42, 0.72);
+  color: var(--st-avatar-initial);
 }
 
 .focus-name {
   font-size: 1.8rem;
   font-weight: 800;
   color: rgb(var(--v-theme-on-surface));
-  text-shadow: 0 2px 10px rgba(37, 99, 235, 0.15);
+  text-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
   line-height: 1.1;
 }
 
@@ -1093,7 +1102,7 @@ watch(() => route.params.id, async (nextId) => {
 }
 
 .focus-stat-box {
-  background: rgba(var(--st-primary-rgb), 0.08);
+  background: var(--st-soft-fill);
   border-radius: 10px;
   padding: 8px 4px;
 }

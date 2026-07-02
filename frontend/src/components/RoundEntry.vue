@@ -943,11 +943,11 @@ async function saveRound() {
   border-radius: 12px;
   cursor: pointer;
   border: 2px solid transparent;
-  background: rgba(var(--st-primary-rgb), 0.05);
+  background: var(--st-soft-fill);
   transition: all 0.15s;
   user-select: none;
 }
-.player-chip:hover    { background: rgba(var(--st-primary-rgb), 0.1); }
+.player-chip:hover    { background: var(--st-soft-fill-strong); }
 .player-chip.selected { border-color: rgb(var(--st-primary-rgb)); background: rgba(var(--st-primary-rgb), 0.16); }
 .player-chip.selected-partner { border-color: #0EA5E9; background: rgba(14,165,233,0.14); }
 
@@ -958,16 +958,16 @@ async function saveRound() {
 }
 
 .round-intel-panel {
-  border: 1px solid var(--st-panel-border);
+  border: 1px solid var(--st-border);
   background:
-    linear-gradient(135deg, rgba(var(--st-primary-rgb), 0.08), rgba(49, 162, 76, 0.08)),
-    #ffffff;
+    linear-gradient(135deg, var(--st-soft-fill), var(--st-soft-fill-strong)),
+    var(--st-surface);
   border-radius: 12px;
   padding: 14px;
 }
 
 .round-intel-panel.compact {
-  background: rgba(var(--st-primary-rgb), 0.05);
+  background: var(--st-soft-fill);
 }
 
 .round-intel-head {
@@ -997,8 +997,8 @@ async function saveRound() {
   min-width: 0;
   padding: 9px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(var(--st-primary-rgb), 0.12);
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
 }
 
 .round-intel-label {
@@ -1055,7 +1055,7 @@ async function saveRound() {
   max-width: 58px;
   aspect-ratio: 5 / 7;
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--st-surface);
   border: 2px solid transparent;
   cursor: pointer;
   display: flex;
@@ -1063,19 +1063,19 @@ async function saveRound() {
   align-items: center;
   justify-content: space-between;
   padding: 4px 3px 3px;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
   transition: transform 0.13s, box-shadow 0.13s, border-color 0.13s;
   user-select: none;
 }
 .mini-card:hover:not(.pc-disabled) {
   transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.18);
 }
 .mini-card.pc-selected {
   border-color: rgb(var(--st-primary-rgb));
-  background: #eff6ff;
+  background: var(--st-soft-fill-strong);
   transform: translateY(-5px);
-  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
 }
 .mini-card.pc-disabled {
   opacity: 0.22;
