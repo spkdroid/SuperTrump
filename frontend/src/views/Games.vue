@@ -177,6 +177,18 @@
               View Only
             </v-chip>
             <v-btn
+              v-if="game.status === 'active'"
+              color="info"
+              size="small"
+              variant="text"
+              rounded="lg"
+              class="mr-2"
+              prepend-icon="mdi-trophy"
+              @click.stop="$router.push(`/games/${game.id}/standings-live`)"
+            >
+              Live Standings
+            </v-btn>
+            <v-btn
               :color="game.status === 'active' ? 'primary' : 'grey'"
               size="small"
               variant="tonal"
