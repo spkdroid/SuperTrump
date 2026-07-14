@@ -33,6 +33,16 @@
                 <v-icon color="secondary" size="28">mdi-crown</v-icon>
                 <span class="text-h5 font-weight-black text-secondary">{{ players[0].name }}</span>
                 <v-chip color="secondary" size="small" label>Champion</v-chip>
+                <v-chip
+                  v-if="players[0].rank_title"
+                  :color="players[0].badge_color || 'primary'"
+                  size="small"
+                  label
+                  variant="tonal"
+                  :prepend-icon="players[0].badge_icon || 'mdi-trophy-outline'"
+                >
+                  {{ players[0].rank_title }} · {{ players[0].trophy_count || 0 }} trophies
+                </v-chip>
               </div>
               <div class="text-medium-emphasis text-body-2">
                 {{ players[0].games_played }} games · {{ players[0].win_rate }}% win rate ·
@@ -95,6 +105,8 @@
                 <th class="text-right">Games</th>
                 <th class="text-right">Wins</th>
                 <th class="text-right">Win%</th>
+                <th class="text-right">Trophies</th>
+                <th class="text-right">Badge</th>
                 <th class="text-right">Bids</th>
                 <th class="text-right">Bid%</th>
                 <th class="text-right pr-6">Rounds</th>
@@ -137,6 +149,18 @@
                 <td class="text-right text-body-2">{{ player.games_played }}</td>
                 <td class="text-right text-body-2 text-success">{{ player.games_won }}</td>
                 <td class="text-right text-body-2">{{ player.win_rate }}%</td>
+                <td class="text-right text-body-2 font-weight-bold">{{ player.trophy_count || 0 }}</td>
+                <td class="text-right">
+                  <v-chip
+                    v-if="player.rank_title"
+                    :color="player.badge_color || 'primary'"
+                    size="x-small"
+                    variant="tonal"
+                    label
+                  >
+                    {{ player.rank_title }}
+                  </v-chip>
+                </td>
                 <td class="text-right text-body-2">{{ player.rounds_as_bidder }}</td>
                 <td class="text-right text-body-2">{{ player.bidder_success_rate }}%</td>
                 <td class="text-right text-body-2 pr-6">{{ player.rounds_played }}</td>

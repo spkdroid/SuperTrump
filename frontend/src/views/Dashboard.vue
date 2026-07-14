@@ -147,16 +147,28 @@
                   {{ player.name }}
                 </v-list-item-title>
                 <v-list-item-subtitle class="text-caption">
-                  {{ player.games_played }} games · {{ player.win_rate }}% win rate
+                  {{ player.games_played }} games · {{ player.win_rate }}% win rate ·
+                  {{ player.trophy_count || 0 }} trophies
                 </v-list-item-subtitle>
                 <template #append>
-                  <v-chip
-                    :color="player.total_score >= 0 ? 'success' : 'error'"
-                    size="x-small"
-                    label
-                  >
-                    {{ player.total_score >= 0 ? '+' : '' }}{{ player.total_score }}
-                  </v-chip>
+                  <div class="d-flex flex-column align-end gap-1">
+                    <v-chip
+                      v-if="player.rank_title"
+                      :color="player.badge_color || 'primary'"
+                      size="x-small"
+                      variant="tonal"
+                      label
+                    >
+                      {{ player.rank_title }}
+                    </v-chip>
+                    <v-chip
+                      :color="player.total_score >= 0 ? 'success' : 'error'"
+                      size="x-small"
+                      label
+                    >
+                      {{ player.total_score >= 0 ? '+' : '' }}{{ player.total_score }}
+                    </v-chip>
+                  </div>
                 </template>
               </v-list-item>
             </v-list>

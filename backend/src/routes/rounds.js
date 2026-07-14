@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { pool } = require('../db');
-const { requireUser, canManageGame } = require('../middleware/auth');
+const { requireUser, requireAdmin } = require('../middleware/auth');
+const { publishGameEvent } = require('../live-events');
 
 // Round creation lives in games.js -> POST /api/games/:id/rounds
 // This router handles individual round look-up and undo only.
@@ -21,7 +22,7 @@ router.get('/:id', async (req, res, next) => {
 });
 
 // DELETE /api/rounds/:id  - undo a round and reverse all scores
-router.delete('/:id', requireUser, async (req, res, next) => {
+router.delete('/:id', requireUser, requireAdmin, async (req, res, next) => {
   try {
     const rRes = await pool.query(
       `SELECT r.*, g.owner_user_id
@@ -33,10 +34,6 @@ router.delete('/:id', requireUser, async (req, res, next) => {
     if (!rRes.rows.length) return res.status(404).json({ error: 'Round not found' });
 
     const round = rRes.rows[0];
-    if (!canManageGame(req.authUser, round.owner_user_id)) {
-      return res.status(403).json({ error: 'Only the game owner or admin can undo rounds' });
-    }
-
     const rpRes = await pool.query(
       'SELECT player_id, score FROM round_players WHERE round_id = $1',
       [req.params.id]
@@ -83,6 +80,15 @@ router.delete('/:id', requireUser, async (req, res, next) => {
       );
 
       await client.query('COMMIT');
+      publishGameEvent(round.game_id, {
+        type: 'round_deleted',
+        title: `Round ${round.round_number} undone`,
+        subtitle: `Bid ${round.bid_amount} reversed`,
+        round_id: round.id,
+        round_number: round.round_number,
+        bid_amount: round.bid_amount,
+        bid_won: round.bid_won,
+      });
       res.json({ message: 'Round deleted and scores reversed' });
     } catch (err) {
       await client.query('ROLLBACK');

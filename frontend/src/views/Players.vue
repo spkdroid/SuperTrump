@@ -93,13 +93,33 @@
                   @click="openAnalytics(player)" />
                 <v-btn icon="mdi-pencil" size="x-small" variant="text" color="primary"
                   @click="openEdit(player)" />
-                <v-btn icon="mdi-delete" size="x-small" variant="text" color="error"
+                <v-btn v-if="store.isAdmin" icon="mdi-delete" size="x-small" variant="text" color="error"
                   @click="confirmDelete(player)" />
               </div>
             </div>
 
             <!-- Name + Score -->
             <div class="text-subtitle-1 font-weight-bold mb-1">{{ player.name }}</div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <v-chip
+                v-if="player.rank_title"
+                :color="player.badge_color || 'primary'"
+                size="x-small"
+                variant="tonal"
+                label
+                :prepend-icon="player.badge_icon || 'mdi-trophy-outline'"
+              >
+                {{ player.rank_title }} · {{ player.trophy_count || 0 }} trophies
+              </v-chip>
+              <v-chip
+                size="x-small"
+                color="surface-variant"
+                variant="tonal"
+                label
+              >
+                Rank #{{ player.rank || filteredPlayers.indexOf(player) + 1 }}
+              </v-chip>
+            </div>
             <v-chip
               :color="player.total_score >= 0 ? 'success' : 'error'"
               size="small"

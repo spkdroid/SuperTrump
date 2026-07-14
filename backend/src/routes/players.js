@@ -1,5 +1,7 @@
 const router = require('express').Router();
 const { pool } = require('../db');
+const { requireUser, requireAdmin } = require('../middleware/auth');
+const { comparePlayers, decoratePlayer } = require('../utils/ranking');
 
 const AVATAR_COLORS = [
   '#E91E63','#9C27B0','#3F51B5','#2196F3','#00BCD4',
@@ -95,7 +97,9 @@ router.get('/', async (_req, res, next) => {
               rounds_played, rounds_as_bidder, rounds_won_as_bidder, created_at
        FROM players ORDER BY total_score DESC, name`
     );
-    res.json(result.rows);
+    const decorated = result.rows.map((row) => decoratePlayer(row));
+    decorated.sort(comparePlayers);
+    res.json(decorated.map((row, idx) => ({ ...row, rank: idx + 1 })));
   } catch (err) { next(err); }
 });
 
@@ -298,7 +302,7 @@ router.get('/:id', async (req, res, next) => {
       [id]
     );
 
-    res.json({ ...playerRes.rows[0], games: gamesRes.rows });
+    res.json({ ...decoratePlayer(playerRes.rows[0]), games: gamesRes.rows });
   } catch (err) { next(err); }
 });
 
@@ -343,7 +347,7 @@ router.put('/:id', async (req, res, next) => {
 });
 
 // DELETE /api/players/:id
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', requireUser, requireAdmin, async (req, res, next) => {
   try {
     const { id } = req.params;
     const result = await pool.query('DELETE FROM players WHERE id = $1 RETURNING id', [id]);
