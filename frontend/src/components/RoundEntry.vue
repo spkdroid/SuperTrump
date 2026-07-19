@@ -505,7 +505,18 @@
           <!-- ── Step 4: Confirm / Score Preview ──────────────── -->
           <v-stepper-window-item :value="4">
             <div class="pa-5">
-              <div class="text-subtitle-2 text-medium-emphasis mb-4">Score Breakdown</div>
+              <div class="text-subtitle-2 text-medium-emphasis mb-4">Round Review</div>
+
+              <div class="review-grid mb-4">
+                <div
+                  v-for="item in reviewItems"
+                  :key="item.key"
+                  class="review-item"
+                >
+                  <div class="review-label">{{ item.label }}</div>
+                  <div class="review-value">{{ item.value }}</div>
+                </div>
+              </div>
 
               <div class="round-intel-panel compact mb-4">
                 <div class="round-intel-head">
@@ -533,6 +544,8 @@
               </div>
 
               <!-- Last Round 2× notice -->
+              <div class="text-subtitle-2 text-medium-emphasis mb-3">Score Breakdown</div>
+
               <v-alert
                 v-if="lastRound"
                 color="warning"
@@ -568,6 +581,25 @@
                   ? `WIN: Bidder +${preview?.bidderScore}, Each partner +${preview?.partnerScoreEach}`
                   : `LOSS: Bidder ${preview?.bidderScore}, Each partner ${preview?.partnerScoreEach}` }}
               </v-chip>
+
+              <div class="formula-grid mb-4">
+                <div
+                  v-for="row in scoreBreakdownRows"
+                  :key="row.key"
+                  class="formula-row"
+                >
+                  <div class="formula-main">
+                    <v-icon :color="row.color" size="18">{{ row.icon }}</v-icon>
+                    <div>
+                      <div class="formula-label">{{ row.label }}</div>
+                      <div class="formula-detail">{{ row.detail }}</div>
+                    </div>
+                  </div>
+                  <v-chip :color="row.color" size="small" variant="tonal" label>
+                    {{ row.value }}
+                  </v-chip>
+                </div>
+              </div>
 
               <!-- Score table -->
               <v-table density="compact" class="score-preview-table rounded-lg mb-4">
@@ -783,6 +815,82 @@ const preview = computed(() =>
     ? calculateScores(form.value.bidAmount, computedBidType.value, bidWon.value, form.value.partnerIds.length, props.lastRound)
     : null
 )
+
+const partnerNames = computed(() =>
+  form.value.partnerIds
+    .map(id => playerById(id)?.name)
+    .filter(Boolean)
+)
+
+const opponentNames = computed(() =>
+  opponentIds.value
+    .map(id => playerById(id)?.name)
+    .filter(Boolean)
+)
+
+const partnerCardSummary = computed(() =>
+  form.value.partnerCards.length
+    ? form.value.partnerCards.map(id => partnerCardLabel(id)).join(', ')
+    : 'None recorded'
+)
+
+const reviewItems = computed(() => [
+  { key: 'bidder', label: 'Bidder', value: bidderName.value },
+  { key: 'bid', label: 'Bid', value: `${form.value.bidAmount} ${bidTypeLabel.value}` },
+  { key: 'trump', label: 'Trump', value: suitOptions.find(s => s.value === form.value.trumpSuit)?.label || 'Not set' },
+  { key: 'cards', label: 'Partner Cards', value: partnerCardSummary.value },
+  { key: 'partners', label: 'Partners', value: partnerNames.value.length ? partnerNames.value.join(', ') : 'Solo bid' },
+  { key: 'opponents', label: 'Opponents', value: opponentNames.value.length ? opponentNames.value.join(', ') : 'None' },
+  { key: 'points', label: 'Points Won', value: `${form.value.pointsWon} of 56` },
+  { key: 'notes', label: 'Notes', value: form.value.notes?.trim() || 'None' },
+])
+
+const scoreBreakdownRows = computed(() => {
+  const bidderScore = preview.value?.bidderScore ?? 0
+  const partnerScore = preview.value?.partnerScoreEach ?? 0
+  const partnerTotal = preview.value?.partnerTotalScore ?? 0
+  const rows = [
+    {
+      key: 'bidder',
+      label: 'Bidder score',
+      detail: bidWon.value ? 'Bidding team made the bid' : 'Bidding team missed the bid',
+      value: signed(bidderScore),
+      icon: 'mdi-crown-outline',
+      color: bidderScore >= 0 ? 'success' : 'error',
+    },
+    {
+      key: 'partner',
+      label: 'Partner score',
+      detail: form.value.partnerIds.length
+        ? `${form.value.partnerIds.length} partner${form.value.partnerIds.length === 1 ? '' : 's'}, ${signed(partnerTotal)} total`
+        : 'No partner scores will be applied',
+      value: `${signed(partnerScore)} each`,
+      icon: 'mdi-handshake-outline',
+      color: partnerScore >= 0 ? 'success' : 'error',
+    },
+    {
+      key: 'opponents',
+      label: 'Opponent score',
+      detail: `${opponentIds.value.length} opposing player${opponentIds.value.length === 1 ? '' : 's'}`,
+      value: '+0 each',
+      icon: 'mdi-shield-outline',
+      color: 'grey',
+    },
+  ]
+
+  if (props.lastRound) {
+    rows.push({
+      key: 'last-round',
+      label: 'Last round',
+      detail: 'Bidder and partner scores are doubled after calculation',
+      value: 'x2',
+      icon: 'mdi-flag-checkered',
+      color: 'warning',
+    })
+  }
+
+  return rows
+})
 
 const pointMargin = computed(() => scoreNumber(form.value.pointsWon) - scoreNumber(form.value.bidAmount))
 
@@ -1018,9 +1126,86 @@ async function saveRound() {
   overflow-wrap: anywhere;
 }
 
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.review-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--st-soft-fill);
+  border: 1px solid var(--st-border);
+}
+
+.review-label {
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--st-text-muted);
+}
+
+.review-value {
+  margin-top: 4px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  font-weight: 800;
+  color: rgb(var(--v-theme-on-surface));
+  overflow-wrap: anywhere;
+}
+
+.formula-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.formula-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--st-soft-fill);
+  border: 1px solid var(--st-border);
+}
+
+.formula-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.formula-label {
+  font-size: 0.84rem;
+  line-height: 1.2;
+  font-weight: 900;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.formula-detail {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: var(--st-text-muted);
+}
+
 @media (max-width: 640px) {
   .round-intel-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .formula-row {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

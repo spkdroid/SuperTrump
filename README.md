@@ -221,35 +221,40 @@ npm run dev        # Vite dev server at http://localhost:5173
 
 ## Scoring Rules Implemented
 
-All rules are derived directly from [Rules.md](Rules.md).
+This section documents the scoring behavior implemented in
+[`backend/src/scoring.js`](backend/src/scoring.js) and mirrored by the frontend.
 
 ### Bid Types & Multipliers
 
-| Bid Type | Condition | Multiplier | Win (Bidder) | Loss (Bidder) |
+| Bid Type | Condition | Bidder Win | Bidder Loss | Partner Score Each |
 |---|---|---|---|---|
-| **Normal** | 28 – 39 | 1× | `+(bid ÷ 2)` | `-(bid)` |
-| **Honors** | 40 – 55 | 2× | `+(bid)` | `-(bid × 2)` |
-| **Initial 56** | Bid of 56 from the start | 4× | `+112` | `-224` |
-| **Upgraded 56** | Changed to 56 mid-game | 3× | `+84` | `-168` |
+| **Normal** | 28-39 | `+bid` | `-bid` | `+/-floor(bid / 2)` |
+| **Honors** | 40-55 | `+bid` | `-(bid * 2)` | `+/-floor(bid / 2)` |
+| **Initial 56** | Bid of 56 from the start | `+112` | `-224` | `+/-28` |
+| **Upgraded 56** | Changed to 56 mid-game | `+84` | `-168` | `+/-28` |
+| **Mid-game Change** | Non-56 mid-game change | `+bid` | `-(bid * 2)` | `+/-floor(bid / 2)` |
 
 ### Points Distribution
 
-- **Bidder** receives 50 % of the total scoring pool.  
-- **Partners** share the remaining 50 % equally.  
-- **Opponents** score **0** points regardless of outcome.  
-- On a **loss**, everyone's score is doubled negative.
+- **Bidder** receives the bid-type-specific bidder score shown above.
+- **Each partner individually** receives the partner score shown above. Partner
+  scores are **not divided among partners**.
+- **Opponents** score **0** points regardless of outcome.
+- On the **last round**, every bidder and partner score is doubled, whether the
+  bidding team wins or loses.
 
 ### Examples
 
 ```
-Bid 36, Won  → Bidder +18,  Partners share +18
-Bid 36, Lost → Bidder -36,  Partners share -36
-Bid 40, Won  → Bidder +40,  Partners share +40  (Honors 2×)
-Bid 40, Lost → Bidder -80,  Partners share -80
-Bid 56, Won  → Bidder +112, Partners share +112  (4× normal)
-Bid 56, Lost → Bidder -224, Partners share -224
-Mid-game 56, Won  → Bidder +84,  Partners share +84
-Mid-game 56, Lost → Bidder -168, Partners share -168
+Bid 36, Won  -> Bidder +36,  each partner +18
+Bid 36, Lost -> Bidder -36,  each partner -18
+Bid 40, Won  -> Bidder +40,  each partner +20
+Bid 40, Lost -> Bidder -80,  each partner -20
+Bid 56, Won  -> Bidder +112, each partner +28
+Bid 56, Lost -> Bidder -224, each partner -28
+Mid-game 56, Won  -> Bidder +84,  each partner +28
+Mid-game 56, Lost -> Bidder -168, each partner -28
+Last-round Bid 40, Won -> Bidder +80, each partner +40
 ```
 
 ---

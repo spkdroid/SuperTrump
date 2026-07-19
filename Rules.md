@@ -32,19 +32,42 @@ How do you play:
 Once the cards are dealt and the bid is finalized and the bidder asks for one or two cards, then everyone knows whether you are on the bidding team or the opposite team. You should play accordingly. If you are part of the bidding team, try to help your bidding partner to get the trick and get the points. Generally it is a good idea to get all the trumps out early, so if you have a Jack in another suit, it won’t get cut. If you are in the opposite team, you need to give as little points as possible if you think that the bidding team is going to get that trick. Observation, listening (what cards did the bidder ask for), memory (what high cards have already gone and what are still left), watching for what cards people play which will give a clue as to whether that person likely is part of the bidding team or not, etc are some of the key things to remember.
 
 Points Scoring:
-General rule is if you lose, you get double the negative points. Bidder gets 50% of the bidding points and partners share the remaining 50% whether win or lose.
+The scoring system used by the application is based on the finalized bid, the bid type, whether the bidding team won, the number of partners, and whether the round is marked as the last round.
 
-Bid 36 and won- Bidder gets 18 and partners divide the other 18
-Bid 36 and lost- Bidder gets -36 and partners divide the other -36
-40 or above (Honors) get double the normal points
-40 and win – Bidder gets 40 and partners divide the other 40
-40 and lose- Bidder gets -80 and partners divide the other -80
-56 to start with – Quadruple whatever the normal score is
-56 and won- Bidder gets 112 and partners divide the other 112
-56 and lost- Bidder gets -224 and partners divide the other -224
-Changing your bid to 56 in the middle of the game with at least 2 cards in your hand (anyone in bidding team can do this) – Triple the normal points
-Initial bid 40 and changed to 56 before the end of the game
-Bidder gets 84 points and partners divide the other 84
-Changed the Bid to 56 and lost
-Bidder gets -168 and partners divide the other -168
+Opponents always score 0 points for the round.
+
+Partners are scored individually. Each partner receives the same partner score; the partner score is not divided among the partners.
+
+Normal bid, 28 through 39:
+Bid won - Bidder gets +bid amount. Each partner gets +floor(bid amount / 2).
+Bid lost - Bidder gets -bid amount. Each partner gets -floor(bid amount / 2).
+
+Honors bid, 40 through 55:
+Bid won - Bidder gets +bid amount. Each partner gets +floor(bid amount / 2).
+Bid lost - Bidder gets -(bid amount * 2). Each partner gets -floor(bid amount / 2).
+
+Initial bid of 56:
+Bid won - Bidder gets +112. Each partner gets +28.
+Bid lost - Bidder gets -224. Each partner gets -28.
+
+Bid upgraded to 56 during the game:
+Bid won - Bidder gets +84. Each partner gets +28.
+Bid lost - Bidder gets -168. Each partner gets -28.
+
+Mid-game changed bids that are not upgraded to 56 use the Honors scoring pattern:
+Bid won - Bidder gets +bid amount. Each partner gets +floor(bid amount / 2).
+Bid lost - Bidder gets -(bid amount * 2). Each partner gets -floor(bid amount / 2).
+
+Last round:
+If a round is marked as the last round, every bidder and partner score is doubled after the normal calculation. This applies to both wins and losses.
+
+Examples:
+Bid 36 and won - Bidder gets +36 and each partner gets +18.
+Bid 36 and lost - Bidder gets -36 and each partner gets -18.
+Bid 40 and won - Bidder gets +40 and each partner gets +20.
+Bid 40 and lost - Bidder gets -80 and each partner gets -20.
+56 to start with and won - Bidder gets +112 and each partner gets +28.
+56 to start with and lost - Bidder gets -224 and each partner gets -28.
+Changed bid to 56 and won - Bidder gets +84 and each partner gets +28.
+Changed bid to 56 and lost - Bidder gets -168 and each partner gets -28.
 

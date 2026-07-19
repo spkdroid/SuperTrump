@@ -109,6 +109,52 @@
           You can view this game, but only the owner or admin can add rounds, undo rounds, or end it.
         </v-alert>
 
+        <v-card
+          v-if="game.status === 'completed' && leader"
+          color="surface"
+          rounded="xl"
+          elevation="0"
+          class="st-panel completed-summary mb-4"
+        >
+          <div class="completed-summary-main">
+            <div class="completed-winner">
+              <v-avatar :color="leader.avatar_color" size="64" rounded="xl">
+                <span class="st-avatar-initial-lg">{{ initials(leader.player_name) }}</span>
+              </v-avatar>
+              <div class="completed-winner-copy">
+                <div class="summary-eyebrow">Final Winner</div>
+                <div class="completed-winner-name">{{ leader.player_name }}</div>
+                <div class="completed-winner-detail">
+                  {{ runnerUp ? `${finalMargin} ahead of ${runnerUp.player_name}` : 'Finished alone on top' }}
+                </div>
+              </div>
+            </div>
+            <v-chip
+              :color="leader.current_score >= 0 ? 'success' : 'error'"
+              size="x-large"
+              label
+              class="completed-score"
+            >
+              {{ signed(leader.current_score) }}
+            </v-chip>
+          </div>
+
+          <div class="summary-stat-grid">
+            <div
+              v-for="stat in completedSummaryStats"
+              :key="stat.key"
+              class="summary-stat"
+            >
+              <v-icon :color="stat.color" size="19">{{ stat.icon }}</v-icon>
+              <div>
+                <div class="summary-stat-label">{{ stat.label }}</div>
+                <div class="summary-stat-value">{{ stat.value }}</div>
+                <div class="summary-stat-detail">{{ stat.detail }}</div>
+              </div>
+            </div>
+          </div>
+        </v-card>
+
         <v-row v-if="gameInsights.length" class="mb-4 game-insight-grid">
           <v-col
             v-for="insight in gameInsights"
@@ -150,7 +196,12 @@
                 v-for="(entry, idx) in leaderboard"
                 :key="entry.player_id"
                 class="d-flex align-center px-5 py-3"
-                :class="{ 'leader-row': idx === 0 }"
+                :class="{
+                  'leader-row': idx === 0,
+                  'leader-row-updated': changedPlayerIds.includes(entry.player_id),
+                  'leader-row-rise': movementByPlayer[entry.player_id] > 0,
+                  'leader-row-drop': movementByPlayer[entry.player_id] < 0,
+                }"
               >
                 <!-- Rank -->
                 <div class="rank-badge mr-3" :class="`rank-${idx + 1}`">
@@ -171,7 +222,31 @@
                   </span>
                 </v-avatar>
                 <div class="flex-grow-1">
-                  <div class="text-body-2 font-weight-medium">{{ entry.player_name }}</div>
+                  <div class="text-body-2 font-weight-medium d-flex align-center gap-2 flex-wrap">
+                    <span>{{ entry.player_name }}</span>
+                    <v-chip
+                      v-if="movementByPlayer[entry.player_id] > 0"
+                      size="x-small"
+                      color="success"
+                      variant="tonal"
+                      label
+                      class="movement-chip"
+                    >
+                      <v-icon size="12" start>mdi-arrow-up-bold</v-icon>
+                      +{{ movementByPlayer[entry.player_id] }}
+                    </v-chip>
+                    <v-chip
+                      v-else-if="movementByPlayer[entry.player_id] < 0"
+                      size="x-small"
+                      color="error"
+                      variant="tonal"
+                      label
+                      class="movement-chip"
+                    >
+                      <v-icon size="12" start>mdi-arrow-down-bold</v-icon>
+                      {{ movementByPlayer[entry.player_id] }}
+                    </v-chip>
+                  </div>
                   <div class="text-caption text-medium-emphasis">
                     {{ entry.rounds_played }} rounds · {{ entry.times_bidder }} bids
                     <span v-if="entry.times_bidder > 0">
@@ -694,7 +769,10 @@ const replayStage     = ref(0)
 const replayTimers    = []
 const autoRefresh     = ref(true)
 let   refreshTimer    = null
+let   clearMovementTimer = null
 const lastGameSnapshot = ref('')
+const changedPlayerIds = ref([])
+const movementByPlayer = ref({})
 
 function initials(n = '') { return n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() }
 function shortName(n = '') { return n.split(' ')[0] }
@@ -790,6 +868,10 @@ const chartOptions = computed(() => ({
 
 const leader = computed(() => leaderboard.value[0] || null)
 const runnerUp = computed(() => leaderboard.value[1] || null)
+const finalMargin = computed(() => {
+  if (!leader.value || !runnerUp.value) return 0
+  return Math.max(0, scoreNumber(leader.value.current_score) - scoreNumber(runnerUp.value.current_score))
+})
 
 const bidStats = computed(() => {
   const total = rounds.value.length
@@ -831,6 +913,46 @@ const biggestSwing = computed(() => {
     }
   }
   return best
+})
+
+const completedSummaryStats = computed(() => {
+  const highBid = highestBidRound.value
+  const swing = biggestSwing.value
+
+  return [
+    {
+      key: 'rounds',
+      label: 'Rounds',
+      value: rounds.value.length,
+      detail: `${game.value?.num_players || leaderboard.value.length} players at the table`,
+      icon: 'mdi-counter',
+      color: 'primary',
+    },
+    {
+      key: 'bids',
+      label: 'Bid Success',
+      value: bidStats.value.total ? `${bidStats.value.rate}%` : 'No bids',
+      detail: `${bidStats.value.won} won, ${bidStats.value.lost} lost`,
+      icon: 'mdi-target-variant',
+      color: bidStats.value.rate >= 50 ? 'success' : 'error',
+    },
+    {
+      key: 'high-bid',
+      label: 'Highest Bid',
+      value: highBid ? highBid.bid_amount : 'None',
+      detail: highBid ? `${highBid.bidder_name}, round ${highBid.round_number}` : 'No rounds recorded',
+      icon: 'mdi-gavel',
+      color: 'warning',
+    },
+    {
+      key: 'swing',
+      label: 'Biggest Swing',
+      value: swing ? signed(swing.score) : 'None',
+      detail: swing ? `${swing.playerName}, round ${swing.roundNumber}` : 'No score movement',
+      icon: 'mdi-lightning-bolt',
+      color: swing && swing.score < 0 ? 'error' : 'info',
+    },
+  ]
 })
 
 const recentRounds = computed(() => rounds.value.slice(-3))
@@ -1090,6 +1212,45 @@ function snapshotGameState() {
   })
 }
 
+function markLeaderboardChanges(nextRows) {
+  if (!leaderboard.value.length) {
+    changedPlayerIds.value = []
+    movementByPlayer.value = {}
+    return
+  }
+
+  const previousByPlayer = new Map(
+    leaderboard.value.map((row) => [row.player_id, row])
+  )
+
+  const changed = nextRows
+    .filter((row) => {
+      const previous = previousByPlayer.get(row.player_id)
+      if (!previous) return true
+      return previous.current_score !== row.current_score || previous.rank !== row.rank
+    })
+    .map((row) => row.player_id)
+
+  const nextMovement = {}
+  for (const row of nextRows) {
+    const previous = previousByPlayer.get(row.player_id)
+    if (!previous) continue
+    const movement = previous.rank - row.rank
+    if (movement !== 0) nextMovement[row.player_id] = movement
+  }
+
+  changedPlayerIds.value = changed
+  movementByPlayer.value = nextMovement
+
+  if (clearMovementTimer) clearTimeout(clearMovementTimer)
+  if (changed.length) {
+    clearMovementTimer = setTimeout(() => {
+      changedPlayerIds.value = []
+      movementByPlayer.value = {}
+    }, 1800)
+  }
+}
+
 function handleLiveUpdate(previousSnapshot) {
   const nextSnapshot = snapshotGameState()
   if (previousSnapshot && previousSnapshot !== nextSnapshot) {
@@ -1163,6 +1324,7 @@ async function fetchAll(quiet = false) {
       gamesAPI.leaderboard(gameId),
       gamesAPI.rounds(gameId),
     ])
+    markLeaderboardChanges(lRes.data)
     game.value        = gRes.data
     leaderboard.value = lRes.data
     rounds.value      = rRes.data
@@ -1229,12 +1391,58 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
   clearReplayTimers()
+  if (clearMovementTimer) clearTimeout(clearMovementTimer)
   stopAutoRefresh()
 })
 </script>
 
 <style scoped>
 .leader-row { background: rgba(var(--st-primary-rgb), 0.06); }
+
+.leader-row-updated {
+  background: rgba(var(--st-secondary-rgb), 0.14);
+}
+
+.leader-row-rise {
+  animation: rank-rise 0.45s ease;
+}
+
+.leader-row-drop {
+  animation: rank-drop 0.45s ease;
+}
+
+.movement-chip {
+  animation: movement-pop 0.35s ease;
+}
+
+@keyframes rank-rise {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(34, 197, 94, 0.38);
+  }
+  100% {
+    box-shadow: inset 0 0 0 14px rgba(34, 197, 94, 0);
+  }
+}
+
+@keyframes rank-drop {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0.34);
+  }
+  100% {
+    box-shadow: inset 0 0 0 14px rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes movement-pop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 
 .rank-badge {
   width: 28px;
@@ -1302,6 +1510,115 @@ onBeforeUnmount(() => {
   font-size: 0.78rem;
   line-height: 1.35;
   color: var(--st-text-muted);
+}
+
+.completed-summary {
+  padding: 18px;
+}
+
+.completed-summary-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.completed-winner {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.completed-winner-copy {
+  min-width: 0;
+}
+
+.summary-eyebrow {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--st-text-muted);
+}
+
+.completed-winner-name {
+  margin-top: 3px;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  font-weight: 900;
+  color: rgb(var(--v-theme-on-surface));
+  overflow-wrap: anywhere;
+}
+
+.completed-winner-detail {
+  margin-top: 3px;
+  font-size: 0.84rem;
+  color: var(--st-text-muted);
+}
+
+.completed-score {
+  flex-shrink: 0;
+  font-weight: 900;
+}
+
+.summary-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.summary-stat {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--st-soft-fill);
+  border: 1px solid var(--st-panel-border);
+}
+
+.summary-stat-label {
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--st-text-muted);
+}
+
+.summary-stat-value {
+  margin-top: 4px;
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 900;
+  color: rgb(var(--v-theme-on-surface));
+  overflow-wrap: anywhere;
+}
+
+.summary-stat-detail {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--st-text-muted);
+}
+
+@media (max-width: 960px) {
+  .summary-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .completed-summary-main {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .summary-stat-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .standings-microline {
