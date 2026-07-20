@@ -1,11 +1,11 @@
 <template>
-  <v-container fluid class="pa-6">
+  <v-container fluid class="pa-6 st-live-container">
     <div class="st-page-shell">
       <div class="st-header-row align-start gap-3 flex-wrap">
         <v-btn icon="mdi-arrow-left" variant="text" @click="$router.push('/games')" />
         <div class="flex-grow-1">
           <div class="d-flex align-center gap-2 flex-wrap">
-            <h1 class="st-page-title">Live Standings</h1>
+            <h1 class="st-page-title st-live-title">Live Standings</h1>
             <v-chip
               v-if="game"
               :color="game.status === 'active' ? 'success' : 'grey'"
@@ -15,7 +15,7 @@
               {{ game.status === 'active' ? 'LIVE' : 'COMPLETED' }}
             </v-chip>
           </div>
-          <p class="st-page-subtitle">
+          <p class="st-page-subtitle st-live-subtitle">
             {{ game?.name || 'Game' }} · Round {{ game?.current_round ?? 0 }}
             <span v-if="lastRefresh"> · Updated {{ lastRefresh }}</span>
           </p>
@@ -27,6 +27,7 @@
             size="small"
             rounded="pill"
             :prepend-icon="autoRefresh ? 'mdi-refresh-auto' : 'mdi-refresh'"
+            class="st-live-control-btn"
             @click="toggleAutoRefresh"
           >
             {{ autoRefresh ? 'Auto refresh' : 'Refresh off' }}
@@ -36,6 +37,7 @@
             size="small"
             variant="text"
             color="primary"
+            class="st-live-control-btn"
             :loading="refreshing"
             @click="doRefresh"
           />
@@ -47,11 +49,11 @@
       </div>
 
       <v-card v-else color="surface" rounded="xl" elevation="0" class="st-panel">
-        <v-card-title class="pa-5 pb-3 d-flex align-center">
+        <v-card-title class="pa-5 pb-3 d-flex align-center st-live-card-title">
           <v-icon color="secondary" class="mr-2">mdi-trophy</v-icon>
           Standings
           <v-spacer />
-          <v-chip size="x-small" color="surface-variant" label>
+          <v-chip size="small" color="surface-variant" label>
             {{ leaderboard.length }} players
           </v-chip>
         </v-card-title>
@@ -60,7 +62,7 @@
             <div
               v-for="entry in leaderboard"
               :key="entry.player_id"
-              class="d-flex align-center px-5 py-3 standings-row"
+              class="d-flex align-center px-5 py-3 standings-row st-live-row"
               :class="{
                 'standings-row-updated': changedPlayerIds.includes(entry.player_id),
                 'standings-row-rise': movementByPlayer[entry.player_id] > 0,
@@ -78,42 +80,42 @@
                 </span>
               </div>
 
-              <v-avatar :color="entry.avatar_color" size="34" rounded="lg" class="mr-3">
+              <v-avatar :color="entry.avatar_color" size="40" rounded="lg" class="mr-3">
                 <span class="st-avatar-initial-md">
                   {{ initials(entry.player_name) }}
                 </span>
               </v-avatar>
 
               <div class="flex-grow-1">
-                <div class="text-body-2 font-weight-medium d-flex align-center gap-2 flex-wrap">
+                <div class="text-body-1 st-player-name d-flex align-center gap-2 flex-wrap">
                   <span>{{ entry.player_name }}</span>
                   <v-chip
                     v-if="movementByPlayer[entry.player_id] > 0"
-                    size="x-small"
+                    size="small"
                     color="success"
                     variant="tonal"
                     label
                     class="movement-chip"
                   >
-                    <v-icon size="12" start>mdi-arrow-up-bold</v-icon>
+                    <v-icon size="14" start>mdi-arrow-up-bold</v-icon>
                     +{{ movementByPlayer[entry.player_id] }}
                   </v-chip>
                   <v-chip
                     v-else-if="movementByPlayer[entry.player_id] < 0"
-                    size="x-small"
+                    size="small"
                     color="error"
                     variant="tonal"
                     label
                     class="movement-chip"
                   >
-                    <v-icon size="12" start>mdi-arrow-down-bold</v-icon>
+                    <v-icon size="14" start>mdi-arrow-down-bold</v-icon>
                     {{ movementByPlayer[entry.player_id] }}
                   </v-chip>
                 </div>
-                <div class="text-caption text-medium-emphasis">
-                  {{ entry.rounds_played }} rounds · {{ entry.times_bidder }} bids
+                <div class="st-player-meta">
+                  {{ entry.rounds_played }} rounds played · {{ entry.times_bidder }} times bid
                   <span v-if="entry.times_bidder > 0">
-                    ({{ Math.round((entry.bids_won / entry.times_bidder) * 100) }}% won)
+                    ({{ Math.round((entry.bids_won / entry.times_bidder) * 100) }}% win rate)
                   </span>
                 </div>
               </div>
@@ -122,7 +124,7 @@
                 :color="entry.current_score >= 0 ? 'success' : 'error'"
                 size="small"
                 label
-                class="font-weight-black"
+                class="font-weight-black st-score-chip"
               >
                 {{ entry.current_score >= 0 ? '+' : '' }}{{ entry.current_score }}
               </v-chip>
@@ -257,6 +259,7 @@ onUnmounted(() => {
 
 <style scoped>
 .standings-row {
+  min-height: 72px;
   transition: background-color 0.35s ease;
 }
 
@@ -277,7 +280,44 @@ onUnmounted(() => {
 }
 
 .movement-chip {
+  font-weight: 700;
   animation: movement-pop 0.35s ease;
+}
+
+.st-live-title {
+  line-height: 1.2;
+}
+
+.st-live-subtitle {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.st-live-card-title {
+  font-size: 1.16rem;
+  font-weight: 800;
+}
+
+.st-player-name {
+  color: var(--st-text);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.st-player-meta {
+  margin-top: 2px;
+  font-size: 0.95rem;
+  color: var(--st-text-muted);
+  line-height: 1.4;
+}
+
+.st-score-chip {
+  min-width: 76px;
+  min-height: 36px;
+  justify-content: center;
+  font-size: 1rem;
+  letter-spacing: 0;
+  padding-inline: 12px;
 }
 
 .standings-shift-move {
@@ -325,11 +365,76 @@ onUnmounted(() => {
 }
 
 .rank-badge {
-  width: 28px;
-  height: 28px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   background: rgba(var(--st-primary-rgb), 0.08);
+}
+
+@media (max-width: 600px) {
+  .st-live-container {
+    padding: 14px !important;
+  }
+
+  .st-header-row {
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .st-live-title {
+    font-size: clamp(1.55rem, 1.22rem + 1.6vw, 1.95rem);
+  }
+
+  .st-live-subtitle {
+    font-size: 1rem;
+  }
+
+  .st-live-control-btn {
+    min-height: 44px;
+    font-weight: 700;
+  }
+
+  .standings-row {
+    align-items: flex-start;
+  }
+
+  .rank-badge {
+    width: 36px;
+    height: 36px;
+  }
+
+  .st-avatar-initial-md {
+    font-size: 13px;
+  }
+
+  .st-player-name {
+    font-size: 1.08rem;
+  }
+
+  .st-player-meta {
+    margin-top: 4px;
+    font-size: 0.98rem;
+  }
+
+  .st-score-chip {
+    min-width: 84px;
+    min-height: 40px;
+    font-size: 1.06rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .standings-row,
+  .standings-shift-move,
+  .standings-shift-enter-active,
+  .standings-shift-leave-active,
+  .movement-chip,
+  .standings-row-rise,
+  .standings-row-drop {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 </style>

@@ -104,6 +104,14 @@
           </td>
           <td class="pr-5 text-right">
             <v-btn
+              v-if="props.canEdit"
+              icon="mdi-pencil-outline"
+              size="x-small"
+              variant="text"
+              color="primary"
+              @click.stop="emit('edit', round)"
+            />
+            <v-btn
               v-if="props.canDelete"
               icon="mdi-delete-outline"
               size="x-small"
@@ -203,8 +211,9 @@ import PartnerCardFace from '@/components/PartnerCardFace.vue'
 const props = defineProps({
   rounds: { type: Array, default: () => [] },
   canDelete: { type: Boolean, default: true },
+  canEdit: { type: Boolean, default: false },
 })
-const emit  = defineEmits(['delete'])
+const emit  = defineEmits(['delete', 'edit'])
 
 const expanded     = ref(null)
 const deleteDialog = ref(false)

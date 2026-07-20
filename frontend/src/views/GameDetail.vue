@@ -72,7 +72,7 @@
               color="primary"
               prepend-icon="mdi-plus"
               rounded="lg"
-              @click="lastRoundMode = false; roundDialog = true"
+              @click="openAddRound(false)"
             >
               Add Round
             </v-btn>
@@ -81,7 +81,7 @@
               color="warning"
               prepend-icon="mdi-flag-triangle"
               rounded="lg"
-              @click="lastRoundMode = true; roundDialog = true"
+              @click="openAddRound(true)"
             >
               Last Round
             </v-btn>
@@ -454,7 +454,13 @@
           </v-col>
         </v-row>
 
-        <RoundHistory :rounds="rounds" :can-delete="store.isAdmin" @delete="onRoundDeleted" />
+        <RoundHistory
+          :rounds="rounds"
+          :can-delete="store.isAdmin"
+          :can-edit="game.status === 'active' && canManageGame"
+          @delete="onRoundDeleted"
+          @edit="openEditRound"
+        />
       </template>
     </div>
 
@@ -464,6 +470,7 @@
       v-model="roundDialog"
       :game="game"
       :last-round="lastRoundMode"
+      :round="editingRound"
       @saved="onRoundSaved"
     />
 
@@ -616,7 +623,7 @@
           <!-- Trophy header -->
           <div class="winner-header">
             <div class="trophy-bounce">🏆</div>
-            <h1 class="game-over-text">Game Over!</h1>
+            <h1 class="celebration-title">Congratulations!</h1>
             <p class="text-medium-emphasis mb-2 winner-subtitle">{{ game?.name }}</p>
           </div>
 
@@ -653,6 +660,48 @@
               </v-chip>
             </div>
           </div>
+
+          <v-card class="winner-stats-card" color="surface" rounded="xl" elevation="2">
+            <div class="pa-4 pb-2 text-caption font-weight-bold text-medium-emphasis standings-title">
+              GAME STATS
+            </div>
+            <div class="winner-stat-grid pa-4 pt-1">
+              <div
+                v-for="stat in completedSummaryStats"
+                :key="`winner-stat-${stat.key}`"
+                class="winner-stat"
+              >
+                <v-icon :color="stat.color" size="20">{{ stat.icon }}</v-icon>
+                <div class="winner-stat-body">
+                  <div class="winner-stat-label">{{ stat.label }}</div>
+                  <div class="winner-stat-value">{{ stat.value }}</div>
+                  <div class="winner-stat-detail">{{ stat.detail }}</div>
+                </div>
+              </div>
+            </div>
+          </v-card>
+
+          <v-card v-if="gameAwards.length" class="winner-achievements-card" color="surface" rounded="xl" elevation="2">
+            <div class="pa-4 pb-2 text-caption font-weight-bold text-medium-emphasis standings-title">
+              ACHIEVEMENTS
+            </div>
+            <div class="winner-achievement-list px-4 pb-4">
+              <div
+                v-for="award in gameAwards"
+                :key="`achievement-${award.key}`"
+                class="winner-achievement"
+              >
+                <v-avatar color="surface-variant" size="34" rounded="lg">
+                  <v-icon :color="award.color" size="19">{{ award.icon }}</v-icon>
+                </v-avatar>
+                <div class="winner-achievement-body">
+                  <div class="winner-achievement-title">{{ award.title }}</div>
+                  <div class="winner-achievement-player">{{ award.playerName }}</div>
+                  <div class="winner-achievement-detail">{{ award.detail }}</div>
+                </div>
+              </div>
+            </div>
+          </v-card>
 
           <!-- Podium (top 3) -->
           <div v-if="leaderboard.length > 1" class="podium-wrap">
@@ -760,6 +809,7 @@ const game            = ref(null)
 const leaderboard     = ref([])
 const rounds          = ref([])
 const roundDialog     = ref(false)
+const editingRound    = ref(null)
 const completeDialog  = ref(false)
 const lastRoundMode   = ref(false)
 const winnerDialog    = ref(false)
@@ -1335,15 +1385,29 @@ async function fetchAll(quiet = false) {
   }
 }
 
+function openAddRound(isLastRound = false) {
+  editingRound.value = null
+  lastRoundMode.value = Boolean(isLastRound)
+  roundDialog.value = true
+}
+
+function openEditRound(round) {
+  editingRound.value = round
+  lastRoundMode.value = false
+  roundDialog.value = true
+}
+
 async function onRoundSaved() {
   roundDialog.value = false
-  if (lastRoundMode.value) {
+  const wasEditing = Boolean(editingRound.value)
+  if (lastRoundMode.value && !wasEditing) {
     lastRoundMode.value = false
     store.notify('Last round recorded! Finalising scores...')
     await fetchAll()
     await completeGame(true)
   } else {
-    store.notify('Round recorded!')
+    store.notify(wasEditing ? 'Round updated!' : 'Round recorded!')
+    editingRound.value = null
     await fetchAll()
   }
 }
@@ -1369,6 +1433,13 @@ async function completeGame(fromLastRound = false) {
 
 watch(winnerDialog, visible => {
   if (visible) playWinnerSound()
+})
+
+watch(roundDialog, visible => {
+  if (!visible) {
+    editingRound.value = null
+    lastRoundMode.value = false
+  }
 })
 
 watch(replayDialog, (visible) => {
@@ -1959,7 +2030,7 @@ onBeforeUnmount(() => {
   100% { transform: translateY(-14px) scale(1.07); }
 }
 
-.game-over-text {
+.celebration-title {
   font-size: 2.8rem;
   font-weight: 900;
   color: #0f172a;
@@ -2045,6 +2116,99 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   max-width: 100%;
   animation: fade-up 0.4s ease 0.65s both;
+}
+
+.winner-stats-card,
+.winner-achievements-card {
+  width: 100%;
+  border: 1px solid var(--st-panel-border-strong) !important;
+  animation: fade-up 0.5s ease 0.72s both;
+}
+
+.winner-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.winner-stat {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--st-soft-fill);
+  border: 1px solid var(--st-panel-border);
+  text-align: left;
+}
+
+.winner-stat-body,
+.winner-achievement-body {
+  min-width: 0;
+}
+
+.winner-stat-label {
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--st-text-muted);
+}
+
+.winner-stat-value {
+  margin-top: 3px;
+  font-size: 0.96rem;
+  line-height: 1.2;
+  font-weight: 900;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.winner-stat-detail {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--st-text-muted);
+}
+
+.winner-achievement-list {
+  display: grid;
+  gap: 10px;
+}
+
+.winner-achievement {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+
+.winner-achievement-title {
+  font-size: 0.84rem;
+  line-height: 1.25;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.winner-achievement-player {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgb(var(--v-theme-primary));
+  overflow-wrap: anywhere;
+}
+
+.winner-achievement-detail {
+  margin-top: 2px;
+  font-size: 0.73rem;
+  line-height: 1.35;
+  color: var(--st-text-muted);
+}
+
+@media (max-width: 520px) {
+  .winner-stat-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @keyframes score-pop {
