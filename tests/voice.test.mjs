@@ -16,39 +16,48 @@ const deal = [{ name: 'Sunil' }, { name: 'Doss' }, { name: 'Kumar' }]
 const won = { bid_won: true, participants }
 const lost = { bid_won: false, participants }
 
-test('a made bid announces the bidding team', () => {
-  assert.deepEqual(roundClips(won, [], first),
-    ['won-1', 'name-madhu-r', 'name-sunil', 'and', 'name-doss', 'outro-1'])
+const team = ['name-madhu-r', 'name-sunil', 'and', 'name-doss']
+
+test('the bidder and partners are named, win or lose', () => {
+  assert.deepEqual(roundClips(won, [], first), ['won-1', ...team])
+  assert.deepEqual(roundClips(lost, [], first), ['lost-1', ...team])
 })
 
-test('a lost bid never reads out player names', () => {
-  assert.deepEqual(roundClips(lost, [], first), ['lost-1'])
-  assert.deepEqual(roundClips(lost, [], () => 0.999), ['lost-3'])
+test('the other team is never named', () => {
+  for (const round of [won, lost]) {
+    const clips = roundClips(round)
+    assert.ok(!clips.includes('name-mani') && !clips.includes('name-kumar'))
+  }
+})
+
+test('the bidder is named before the partners', () => {
+  const round = { bid_won: false, participants: [player('Sunil', 'bidding'), { ...player('Doss', 'bidding'), role: 'bidder' }] }
+  assert.deepEqual(roundClips(round, [], first), ['lost-1', 'name-doss', 'and', 'name-sunil'])
 })
 
 test('the next round names the first bidder and the dealer', () => {
-  assert.deepEqual(roundClips(lost, deal, first),
-    ['lost-1', 'next-1', 'name-sunil', 'dealer', 'name-kumar', 'start-1'])
-  assert.deepEqual(roundClips(won, deal, first).slice(-5),
-    ['next-1', 'name-sunil', 'dealer', 'name-kumar', 'start-1'])
+  const next = ['next', 'name-sunil', 'dealer', 'name-kumar', 'start']
+  assert.deepEqual(roundClips(lost, deal, first), ['lost-1', ...team, ...next])
+  assert.deepEqual(roundClips(won, deal, first), ['won-1', ...team, ...next])
 })
 
 test('the voice agrees with the deal order shown in the app', () => {
   const players = ['Mani', 'Kumar', 'Sunil', 'Doss'].map((name, i) => ({ id: i + 1, name, seat_number: i + 1 }))
   const order = roundOrder(players, 2)
   const clips = roundClips(lost, order.deal, first)
-  assert.equal(clips[2], nameClipId(order.deal[0].name))
-  assert.equal(clips[4], nameClipId(order.dealer.name))
+  assert.equal(clips[clips.indexOf('next') + 1], nameClipId(order.deal[0].name))
+  assert.equal(clips[clips.indexOf('dealer') + 1], nameClipId(order.dealer.name))
 })
 
-test('a single winner has no "and"', () => {
-  assert.deepEqual(roundClips({ bid_won: true, participants: [player('Malar', 'bidding')] }, [], first),
-    ['won-1', 'name-malar', 'outro-1'])
+test('a single bidder has no "and"', () => {
+  assert.deepEqual(roundClips({ bid_won: true, participants: [player('Malar', 'bidding')] }, [], first), ['won-1', 'name-malar'])
 })
 
 test('players without a recording are never announced as a partial list', () => {
-  assert.deepEqual(roundClips({ bid_won: true, participants: [...participants, player('New', 'bidding')] }), ['team-won'])
-  assert.deepEqual(roundClips(lost, [{ name: 'New' }, { name: 'Kumar' }], first), ['lost-1'])
+  const unknown = [...participants, player('New', 'bidding')]
+  assert.deepEqual(roundClips({ bid_won: true, participants: unknown }), ['team-won'])
+  assert.deepEqual(roundClips({ bid_won: false, participants: unknown }), ['team-lost'])
+  assert.deepEqual(roundClips(lost, [{ name: 'New' }, { name: 'Kumar' }], first), ['lost-1', ...team])
 })
 
 test('every line has exactly one recording', () => {

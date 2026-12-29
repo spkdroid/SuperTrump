@@ -9,24 +9,18 @@ export const PLAYER_NAMES = [
 ]
 
 export const PHRASES = {
-  'won-1':     "Yes! They got it! That round goes to...",
-  'won-2':     "Called it, and nailed it! Nice work from...",
-  'won-3':     "Oh, what a hand! Give it up for...",
-  'lost-1':    "Ooh, not today! The bid's busted! The defense takes it!",
-  'lost-2':    "Denied! Get that out of here! What a stop by the defense!",
-  'lost-3':    "Oh no, they came up short! Tough break for the bidding team!",
+  'won-1':     'Bid made. Round goes to...',
+  'won-2':     "That's a win for...",
+  'won-3':     'Nice bid from...',
+  'lost-1':    'Bid lost. Tough one for...',
+  'lost-2':    "That's a loss for...",
+  'lost-3':    'Not this time for...',
   'and':       'and',
-  'outro-1':   "Let's go!",
-  'outro-2':   "Nice job, guys!",
-  'outro-3':   "How about that!",
-  'team-won':  "Yes! They got it! The bidding team takes the round!",
-  'next-1':    "Okay, next round! First to bid...",
-  'next-2':    "Here we go again! Kicking off the bidding...",
-  'next-3':    "All right, new round! Bidding first...",
-  'dealer':    "And dealing this one...",
-  'start-1':   "Cards out, let's play!",
-  'start-2':   "Deal them up, here we go!",
-  'start-3':   "Game on, everybody!",
+  'team-won':  'Bid made. The bidding team wins the round.',
+  'team-lost': 'Bid lost. The bidding team loses the round.',
+  'next':      'Next round. Bidding first...',
+  'dealer':    'And the dealer is...',
+  'start':     "Let's play.",
 }
 
 export function nameClipId(name) {
@@ -40,27 +34,25 @@ const recorded = new Set(PLAYER_NAMES.map(nameClipId))
 // Leave it out when no round follows.
 export function roundClips(round, nextDeal = [], random = Math.random) {
   const pick = (prefix) => `${prefix}-${1 + Math.floor(random() * 3)}`
-  return [...resultClips(round, pick), ...nextRoundClips(nextDeal, pick)]
+  return [...resultClips(round, pick), ...nextRoundClips(nextDeal)]
 }
 
+// Names the bidder and partners, win or lose. The other team is never named.
 function resultClips(round, pick) {
-  // A lost bid only gets a short call, without reading out the other team
-  if (!round.bid_won) return [pick('lost')]
-
+  const result = round.bid_won ? 'won' : 'lost'
   const names = (round.participants || [])
     .filter((p) => p.team === 'bidding')
+    .sort((a, b) => (b.role === 'bidder') - (a.role === 'bidder'))
     .map((p) => nameClipId(p.player_name))
   // Never announce a partial list: a player without a recording gets the team line.
-  if (!names.length || names.some((id) => !recorded.has(id))) return ['team-won']
-
-  const list = names.length > 1 ? [...names.slice(0, -1), 'and', names.at(-1)] : names
-  return [pick('won'), ...list, pick('outro')]
+  if (!names.length || names.some((id) => !recorded.has(id))) return [`team-${result}`]
+  return [pick(result), ...(names.length > 1 ? [...names.slice(0, -1), 'and', names.at(-1)] : names)]
 }
 
-function nextRoundClips(deal, pick) {
+function nextRoundClips(deal) {
   if (deal.length < 2) return []
   const bidder = nameClipId(deal[0].name)
   const dealer = nameClipId(deal.at(-1).name)
   if (!recorded.has(bidder) || !recorded.has(dealer)) return []
-  return [pick('next'), bidder, 'dealer', dealer, pick('start')]
+  return ['next', bidder, 'dealer', dealer, 'start']
 }

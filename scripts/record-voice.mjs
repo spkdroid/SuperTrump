@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url'
 import { PHRASES, PLAYER_NAMES, nameClipId } from '../frontend/src/utils/voice-lines.js'
 import { NARRATION, NUMBER_CLIPS, ROLE_CLIPS } from '../frontend/src/utils/game-summary.js'
 
-const VOICE = 'TX3LPaxmHKxFdv7VOQHJ' // Liam: energetic, American English
-const MODEL = 'eleven_v3' // the expressive model; [tags] direct the delivery and are not spoken
+const VOICE = 'TX3LPaxmHKxFdv7VOQHJ' // Liam: American English
+const MODEL = 'eleven_v3' // the expressive model
 const OUT = fileURLToPath(new URL('../frontend/src/assets/voice/', import.meta.url))
 
 // Names spelled the way they should sound, because the voice misreads the real
@@ -26,7 +26,7 @@ const SAY_AS = {
   Sunil: 'Soo-neel',
   Mani: 'Mah-nee',
   Sezhian: 'Seh-zhee-yan',
-  Singaravelan: 'Singa-ra-vay-lan',
+  Singaravelan: 'Singara-vaylan',
   Ponnusamy: 'Ponnu-sah-mee',
   Malar: 'Mah-lar',
   Nagarajan: 'Naga-rah-jan',
@@ -39,8 +39,6 @@ const clips = new Map([
   ...[PHRASES, NARRATION, NUMBER_CLIPS, ROLE_CLIPS].flatMap(Object.entries),
   ...PLAYER_NAMES.map((name) => [nameClipId(name), SAY_AS[name] || name]),
 ])
-// Short clips are called out like a name or a number on a scoreboard
-const TEMPO = 1.08 // summaries run slightly faster than recorded, to fit 45 seconds
 const isShort = (id) => /^(name|num|role)-/.test(id)
 
 const key = process.env.ELEVENLABS_API_KEY
@@ -57,12 +55,12 @@ const TRIM = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=
 
 async function record(id) {
   const text = clips.get(id)
-  const line = id === 'and' ? 'and...' : isShort(id) ? `${text}!` : text
   const body = {
-    text: `[excited] ${line}`,
+    // A full stop gives names and numbers a clear, calm ending
+    text: isShort(id) ? `${text}.` : text,
     model_id: MODEL,
-    // Lower is livelier; short clips need to be steadier to stay clear
-    voice_settings: { stability: isShort(id) || id === 'and' ? 0.5 : 0 },
+    // Higher is calmer and more even, lower is livelier
+    voice_settings: { stability: isShort(id) || id.startsWith('sum-') ? 0.5 : 1 },
   }
   const send = () => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_128`, {
     method: 'POST',
@@ -79,7 +77,7 @@ async function record(id) {
   const wav = join(temp, `${id}.wav`)
   writeFileSync(raw, Buffer.from(await res.arrayBuffer()))
   // Trim silence at both ends, then bring every clip to the same loudness
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `${TRIM},areverse,${TRIM},areverse${id.startsWith('sum-') ? `,atempo=${TEMPO}` : ''}`, '-ac', '1', wav])
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `${TRIM},areverse,${TRIM},areverse`, '-ac', '1', wav])
   const stats = spawnSync('ffmpeg', ['-i', wav, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' }).stderr
   const mean = Number(stats.match(/mean_volume: (-?[\d.]+)/)?.[1])
   if (!Number.isFinite(mean)) throw new Error(`${id}: the recording is empty`)
