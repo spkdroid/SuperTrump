@@ -578,7 +578,7 @@
       </v-card>
     </v-dialog>
 
-    <GameResults v-if="game" v-model="winnerDialog" :game="game" :leaderboard="leaderboard"
+    <GameResults v-if="game" v-model="winnerDialog" :game="game" :leaderboard="leaderboard" :rounds="rounds"
       :stats="completedSummaryStats" :achievements="gameAwards" />
   </v-container>
 </template>
@@ -594,6 +594,7 @@ import GameResults from '@/components/GameResults.vue'
 import PlaceMedal from '@/components/PlaceMedal.vue'
 import PlayOrder from '@/components/PlayOrder.vue'
 import { playTapSound, soundEnabled } from '@/utils/sound'
+import { announceRound, preloadAnnouncer } from '@/utils/announcer'
 import PartnerCardFace from '@/components/PartnerCardFace.vue'
 import RoundEntry   from '@/components/RoundEntry.vue'
 import RoundHistory from '@/components/RoundHistory.vue'
@@ -1173,11 +1174,13 @@ async function onRoundSaved() {
   if (lastRoundMode.value && !wasEditing) {
     lastRoundMode.value = false
     await fetchAll()
+    announceRound(rounds.value.at(-1))
     await completeGame()
   } else {
     store.notify(wasEditing ? 'Round updated!' : 'Round recorded!')
     editingRound.value = null
     await fetchAll()
+    if (!wasEditing) announceRound(rounds.value.at(-1))
   }
 }
 
@@ -1197,6 +1200,7 @@ async function completeGame() {
 }
 
 watch(roundDialog, visible => {
+  if (visible) preloadAnnouncer((game.value?.players || []).map(player => player.name))
   if (!visible) {
     editingRound.value = null
     lastRoundMode.value = false

@@ -24,6 +24,13 @@
           @click="celebrating = !celebrating">
           {{ celebrating ? 'Hide celebration' : 'Play celebration' }}
         </v-btn>
+        <div v-if="summary" class="mt-3">
+          <v-btn rounded="lg" color="#ffdb75" :loading="summaryState === 'loading'" :disabled="!soundEnabled"
+            :prepend-icon="summaryState === 'playing' ? 'mdi-stop' : 'mdi-play-circle'" @click="toggleSummary">
+            {{ summaryState === 'playing' ? 'Stop summary' : 'Play game summary' }}
+          </v-btn>
+          <small class="mt-1" aria-live="polite">{{ summaryNote }}</small>
+        </div>
         <div class="podium">
           <div v-for="place in podium" :key="place.rank" class="pedestal" :class="'place-' + place.rank">
             <PlaceMedal :rank="place.rank" label />
@@ -69,9 +76,11 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { formatScore } from '@/utils/scoring'
-import { playWinnerSound } from '@/utils/sound'
+import { playWinnerSound, soundEnabled } from '@/utils/sound'
+import { playSummary, stopAnnouncer, summaryState } from '@/utils/announcer'
+import { gameSummary } from '@/utils/game-summary'
 import CheerDancer from './CheerDancer.vue'
 import PlaceMedal from './PlaceMedal.vue'
 
@@ -79,6 +88,7 @@ const open = defineModel({ type: Boolean })
 const props = defineProps({
   game: { type: Object, required: true },
   leaderboard: { type: Array, required: true },
+  rounds: { type: Array, default: () => [] },
   stats: { type: Array, default: () => [] },
   achievements: { type: Array, default: () => [] },
 })
@@ -86,7 +96,26 @@ const atRank = rank => props.leaderboard.filter(p => Number(p.final_rank || p.ra
 const champions = computed(() => atRank(1))
 const podium = computed(() => [2, 1, 3].map(rank => ({ rank, players: atRank(rank) })).filter(p => p.players.length))
 const celebrating = ref(false)
-watch(open, () => { celebrating.value = false })
+
+const summary = computed(() => (props.game.status === 'completed'
+  ? gameSummary(props.game, props.leaderboard, props.rounds) : null))
+const summaryFailed = ref(false)
+const summaryNote = computed(() => {
+  if (!soundEnabled.value) return 'Turn sound on to hear the summary'
+  if (summaryFailed.value) return 'The summary could not be played. Try again.'
+  return `“${summary.value.script.title}”`
+})
+async function toggleSummary() {
+  if (summaryState.value === 'playing') return stopAnnouncer()
+  celebrating.value = false
+  summaryFailed.value = !(await playSummary(summary.value.clips))
+}
+onBeforeUnmount(() => { if (summaryState.value !== 'idle') stopAnnouncer() })
+watch(open, visible => {
+  celebrating.value = false
+  summaryFailed.value = false
+  if (!visible && summaryState.value !== 'idle') stopAnnouncer()
+})
 watch(celebrating, visible => { if (visible) playWinnerSound() })
 
 const confetti = Array.from({ length: 54 }, (_, i) => ({

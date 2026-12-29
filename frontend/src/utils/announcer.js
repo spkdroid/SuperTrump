@@ -1,0 +1,94 @@
+import { ref, watch } from 'vue'
+import { getAudioContext, soundEnabled } from './sound'
+import { PHRASES, nameClipId, roundClips } from './voice-lines'
+
+const urls = import.meta.glob('../assets/voice/*.mp3', { eager: true, query: '?url', import: 'default' })
+const GAP = 0.1 // seconds between clips
+
+const buffers = new Map()
+let playing = []
+let latest = 0
+
+function loadClip(ctx, id) {
+  if (!buffers.has(id)) {
+    const url = urls[`../assets/voice/${id}.mp3`]
+    const clip = url
+      ? fetch(url)
+          .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`))))
+          .then((data) => ctx.decodeAudioData(data))
+      : Promise.reject(new Error(`No recording for ${id}`))
+    clip.catch(() => buffers.delete(id)) // allow a retry next round
+    buffers.set(id, clip)
+  }
+  return buffers.get(id)
+}
+
+// Fetch the clips a game can need while the round is being entered.
+export function preloadAnnouncer(playerNames) {
+  const ctx = getAudioContext()
+  if (!ctx) return
+  for (const id of [...Object.keys(PHRASES), ...playerNames.map(nameClipId)]) {
+    if (urls[`../assets/voice/${id}.mp3`]) loadClip(ctx, id).catch(() => {})
+  }
+}
+
+export const summaryState = ref('idle') // idle, loading or playing
+
+export function stopAnnouncer() {
+  latest += 1
+  playing.forEach((source) => source.stop())
+  playing = []
+  summaryState.value = 'idle'
+}
+
+// Joins separate recordings into one announcement: [{ id, pause }]. Returns the
+// last clip's source, or null if something else took over while loading.
+async function playClips(ctx, clips, delay) {
+  const request = latest
+  const loaded = await Promise.all(clips.map(({ id }) => loadClip(ctx, id)))
+  if (request !== latest || !soundEnabled.value) return null
+  let at = ctx.currentTime + delay
+  playing = loaded.map((buffer, i) => {
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.connect(ctx.destination)
+    source.start(at)
+    at += buffer.duration + clips[i].pause
+    return source
+  })
+  return playing.at(-1)
+}
+
+// Sound problems must never get in the way of scoring, so they are only logged.
+export async function announceRound(round, delay = 0.35) {
+  stopAnnouncer()
+  const ctx = getAudioContext()
+  if (!ctx || !round) return
+  try {
+    await playClips(ctx, roundClips(round).map((id) => ({ id, pause: GAP })), delay)
+  } catch (err) {
+    console.warn('Round announcement skipped:', err.message)
+  }
+}
+
+// Returns false if the summary could not be played.
+export async function playSummary(clips) {
+  stopAnnouncer()
+  const ctx = getAudioContext()
+  if (!ctx) return false
+  const request = latest
+  summaryState.value = 'loading'
+  try {
+    const last = await playClips(ctx, clips, 0.1)
+    if (!last) return true
+    summaryState.value = 'playing'
+    last.onended = () => { if (request === latest) summaryState.value = 'idle' }
+    return true
+  } catch (err) {
+    console.warn('Game summary skipped:', err.message)
+    if (request === latest) summaryState.value = 'idle'
+    return false
+  }
+}
+
+watch(soundEnabled, (on) => { if (!on) stopAnnouncer() })

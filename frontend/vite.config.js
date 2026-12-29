@@ -10,6 +10,10 @@ export default defineConfig({
     vuetify({ autoImport: true }),
     usedIcons(),
   ],
+  build: {
+    // Keep voice clips as separate files instead of embedding small ones in the code
+    assetsInlineLimit: (file) => (file.endsWith('.mp3') ? false : undefined),
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

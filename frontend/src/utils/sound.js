@@ -7,7 +7,7 @@ export const soundEnabled = ref(localStorage.getItem(STORAGE_KEY) !== 'false')
 let audioContext = null
 let lastTapAt = 0
 
-function getAudioContext() {
+export function getAudioContext() {
   if (!soundEnabled.value) return null
   const AudioContextCtor = window.AudioContext || window.webkitAudioContext
   if (!AudioContextCtor) return null

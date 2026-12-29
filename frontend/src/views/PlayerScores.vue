@@ -150,7 +150,7 @@
 
       <PlayOrder v-if="game.status === 'active'" :players="game.players" :round-number="game.current_round + 1" class="mx-4 mt-3" />
       <v-btn v-else class="ma-4" color="primary" prepend-icon="mdi-medal" @click="winnerDialog = true">Show winners</v-btn>
-      <GameResults v-model="winnerDialog" :game="game" :leaderboard="leaderboard" />
+      <GameResults v-model="winnerDialog" :game="game" :leaderboard="leaderboard" :rounds="rounds" />
 
       <div class="match-summary">
         <span v-if="rounds.length">{{ bidsWon }} of {{ rounds.length }} bids won</span>
