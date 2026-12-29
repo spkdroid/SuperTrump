@@ -27,7 +27,7 @@
             {{ i + 1 }} · {{ label }}
           </span>
         </div>
-        <v-stepper-header v-else class="px-5 pt-2" style="box-shadow: none;">
+        <v-stepper-header v-else class="px-5 pt-2" style="box-shadow: none; flex: none;">
           <v-stepper-item :value="1" title="Bid"    :complete="step > 1" color="primary" />
           <v-divider />
           <v-stepper-item :value="2" title="Teams"  :complete="step > 2" color="primary" />
@@ -1442,10 +1442,11 @@ async function saveRound() {
 }
 .mobile-progress span { padding-bottom: 6px; border-bottom: 3px solid var(--st-border); }
 .mobile-progress .reached { color: rgb(var(--v-theme-primary)); border-color: currentColor; }
+.round-sheet :deep(.v-stepper-window) { margin: 0; }
+.round-sheet :deep(.v-stepper-item) { padding-block: 14px; }
 @media (max-width: 599px) {
   .round-sheet { height: 100dvh; max-height: 100dvh; border-radius: 0 !important; }
   .round-sheet .v-card-title { padding-top: 6px !important; }
-  .round-sheet :deep(.v-stepper-window) { margin: 0; }
   .round-sheet :deep(.v-window-item > .pa-5) { padding: 12px 14px !important; }
   .round-sheet .v-btn { min-height: 40px; }
   .round-sheet .v-slider { min-width: 0; }

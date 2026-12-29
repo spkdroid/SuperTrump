@@ -150,7 +150,7 @@
 
       <PlayOrder v-if="game.status === 'active'" :players="game.players" :round-number="game.current_round + 1" class="mx-4 mt-3" />
       <v-btn v-else class="ma-4" color="primary" prepend-icon="mdi-medal" @click="winnerDialog = true">Show winners</v-btn>
-      <GameResults v-model="winnerDialog" :game="game" :leaderboard="leaderboard" :rounds="rounds" />
+      <GameResults v-model="winnerDialog" v-model:reveal="reveal" :game="game" :leaderboard="leaderboard" :rounds="rounds" />
 
       <div class="match-summary">
         <span v-if="rounds.length">{{ bidsWon }} of {{ rounds.length }} bids won</span>
@@ -302,6 +302,7 @@ const activeGames = ref([])
 const liveEvents  = ref([])
 const focusPlayer = ref(null)
 const winnerDialog = ref(false)
+const reveal = ref('')
 const lastRefresh = ref(null)
 const autoRefresh = ref(true)
 const flashedPlayers = ref(new Set())
@@ -526,6 +527,7 @@ onUnmounted(() => {
 watch(game, (current, previous) => {
   if (current?.id === previous?.id && previous?.status === 'active' && current?.status === 'completed') {
     focusPlayer.value = null
+    reveal.value = 'silent'
     winnerDialog.value = true
   }
 })

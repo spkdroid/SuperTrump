@@ -578,7 +578,7 @@
       </v-card>
     </v-dialog>
 
-    <GameResults v-if="game" v-model="winnerDialog" :game="game" :leaderboard="leaderboard" :rounds="rounds"
+    <GameResults v-if="game" v-model="winnerDialog" v-model:reveal="reveal" :game="game" :leaderboard="leaderboard" :rounds="rounds"
       :stats="completedSummaryStats" :achievements="gameAwards" />
   </v-container>
 </template>
@@ -615,6 +615,8 @@ const editingRound    = ref(null)
 const completeDialog  = ref(false)
 const lastRoundMode   = ref(false)
 const winnerDialog    = ref(false)
+const reveal          = ref('')
+let completedHere     = '' // the reveal to play when this device ends the game
 const replayDialog    = ref(false)
 const replayRound     = ref(null)
 const replayStage     = ref(0)
@@ -1175,8 +1177,7 @@ async function onRoundSaved() {
   if (lastRoundMode.value && !wasEditing) {
     lastRoundMode.value = false
     await fetchAll()
-    announceRound(rounds.value.at(-1))
-    await completeGame()
+    await completeGame('last-round')
   } else {
     store.notify(wasEditing ? 'Round updated!' : 'Round recorded!')
     editingRound.value = null
@@ -1193,14 +1194,18 @@ async function onRoundDeleted() {
   await fetchAll()
 }
 
-async function completeGame() {
+async function completeGame(revealMode = 'voice') {
   saving.value = true
+  completedHere = revealMode
   try {
     await gamesAPI.complete(gameId)
     store.triggerDataRefresh()
     completeDialog.value = false
     await fetchAll()
-  } finally { saving.value = false }
+  } finally {
+    saving.value = false
+    completedHere = ''
+  }
 }
 
 watch(roundDialog, visible => {
@@ -1219,6 +1224,8 @@ watch(() => game.value?.status, (status, previous) => {
   if (previous === 'active' && status === 'completed') {
     roundDialog.value = false
     completeDialog.value = false
+    // Only the device that ends the game speaks, so phones do not talk over each other
+    reveal.value = completedHere || 'silent'
     winnerDialog.value = true
   }
   if (status === 'active' && autoRefresh.value) startAutoRefresh()

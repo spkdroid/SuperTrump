@@ -302,6 +302,8 @@ for (const script of SCRIPTS) {
   }
 }
 
+export const narrationClip = (text) => idByText.get(text)
+
 const num = (value) => Number(value) || 0
 
 export function gameFacts(game, leaderboard, rounds) {
