@@ -10,12 +10,17 @@ phrases are recorded as separate clips, and the app joins them during playback.
 
 ## How an announcement is built
 
-**Opening line** + **winner names** (with "and" before the last one) + **closing line**
+1. **The result**
+   - **Bid made:** an opening line, the bidder and partners, and a closing line.
+     > "Yes! They got it! That round goes to... Madhu R! Sunil! and Doss! Let's go!"
+   - **Bid lost:** one short line. No player names are read out.
+     > "Ooh, not today! The bid's busted! The defense takes it!"
+2. **The next round:** who bids first and who deals, from the app's "Deal & play
+   order" list. The first player on the list bids first. The last one deals.
+     > "Okay, next round! First to bid... Mani! And dealing this one... Kumar! Cards out, let's play!"
 
-> "Yes! They got it! That round goes to... Madhu R! Sunil! and Doss! Let's go!"
-
-If the bid is made, the bidder and partners are announced. If it is broken, the
-opposing team is announced. Opening and closing lines are picked at random.
+The next round is not announced after the last round of a game. Lines with
+several versions are picked at random.
 
 ## Opening lines: bid made
 
@@ -25,13 +30,13 @@ opposing team is announced. Opening and closing lines are picked at random.
 | `won-2.mp3` | Called it, and nailed it! Nice work from... |
 | `won-3.mp3` | Oh, what a hand! Give it up for... |
 
-## Opening lines: bid broken
+## Bid lost
 
 | File | Line |
 |---|---|
-| `lost-1.mp3` | Ooh, not today! The bid's busted! That round goes to... |
-| `lost-2.mp3` | Denied! Get that out of here! Big stop from... |
-| `lost-3.mp3` | Oh no, they came up short! And who shut it down? |
+| `lost-1.mp3` | Ooh, not today! The bid's busted! The defense takes it! |
+| `lost-2.mp3` | Denied! Get that out of here! What a stop by the defense! |
+| `lost-3.mp3` | Oh no, they came up short! Tough break for the bidding team! |
 
 ## Joining word and closing lines
 
@@ -42,14 +47,27 @@ opposing team is announced. Opening and closing lines are picked at random.
 | `outro-2.mp3` | Nice job, guys! |
 | `outro-3.mp3` | How about that! |
 
-## Team lines
+## Next round
 
-Used without names when any winner has no recording, such as a new player.
+| File | Line |
+|---|---|
+| `next-1.mp3` | Okay, next round! First to bid... |
+| `next-2.mp3` | Here we go again! Kicking off the bidding... |
+| `next-3.mp3` | All right, new round! Bidding first... |
+| `dealer.mp3` | And dealing this one... |
+| `start-1.mp3` | Cards out, let's play! |
+| `start-2.mp3` | Deal them up, here we go! |
+| `start-3.mp3` | Game on, everybody! |
+
+The next round call is skipped if the first bidder or the dealer has no recording.
+
+## Team line
+
+Used without names when a winner has no recording, such as a new player.
 
 | File | Line |
 |---|---|
 | `team-won.mp3` | Yes! They got it! The bidding team takes the round! |
-| `team-lost.mp3` | Ooh, not today! The bid's busted! The defense takes the round! |
 
 ## Player names
 

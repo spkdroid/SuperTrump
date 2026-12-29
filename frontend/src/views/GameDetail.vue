@@ -595,6 +595,7 @@ import PlaceMedal from '@/components/PlaceMedal.vue'
 import PlayOrder from '@/components/PlayOrder.vue'
 import { playTapSound, soundEnabled } from '@/utils/sound'
 import { announceRound, preloadAnnouncer } from '@/utils/announcer'
+import { roundOrder } from '@/utils/order'
 import PartnerCardFace from '@/components/PartnerCardFace.vue'
 import RoundEntry   from '@/components/RoundEntry.vue'
 import RoundHistory from '@/components/RoundHistory.vue'
@@ -1180,7 +1181,10 @@ async function onRoundSaved() {
     store.notify(wasEditing ? 'Round updated!' : 'Round recorded!')
     editingRound.value = null
     await fetchAll()
-    if (!wasEditing) announceRound(rounds.value.at(-1))
+    if (!wasEditing) {
+      const next = roundOrder(game.value.players, game.value.current_round + 1)
+      announceRound(rounds.value.at(-1), next?.deal)
+    }
   }
 }
 

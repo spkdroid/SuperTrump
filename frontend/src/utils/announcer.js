@@ -67,12 +67,12 @@ async function playClips(ctx, clips, delay) {
 }
 
 // Sound problems must never get in the way of scoring, so they are only logged.
-export async function announceRound(round, delay = 0.35) {
+export async function announceRound(round, nextDeal) {
   stopAnnouncer()
   const ctx = getAudioContext()
   if (!ctx || !round) return
   try {
-    await playClips(ctx, roundClips(round).map((id) => ({ id, pause: GAP })), delay)
+    await playClips(ctx, roundClips(round, nextDeal).map((id) => ({ id, pause: GAP })), 0.35)
   } catch (err) {
     console.warn('Round announcement skipped:', err.message)
     setSpeechMode(false)
