@@ -13,6 +13,7 @@ const routes = [
   { path: '/games',           name: 'Games',       component: () => import('@/views/Games.vue')       },
   { path: '/games/:id',       name: 'GameDetail',  component: () => import('@/views/GameDetail.vue')  },
   { path: '/games/:id/live',  name: 'PlayerScores', component: () => import('@/views/PlayerScores.vue') },
+  { path: '/games/:id/standings-live', name: 'LiveStandings', component: () => import('@/views/LiveStandings.vue') },
   { path: '/leaderboard',     name: 'Leaderboard', component: () => import('@/views/Leaderboard.vue') },
 ]
 

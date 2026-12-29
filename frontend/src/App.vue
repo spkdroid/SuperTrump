@@ -367,9 +367,32 @@ watch(themeName, (next) => {
   backdrop-filter: blur(14px);
 }
 
+:deep(.st-topbar .v-toolbar__content) {
+  gap: 10px;
+  min-height: 68px !important;
+  padding-inline: 14px;
+}
+
+:deep(.st-topbar .v-btn),
+:deep(.st-topbar .v-chip) {
+  margin-inline-start: 2px;
+}
+
+@media (max-width: 960px) {
+  :deep(.st-topbar .v-toolbar__content) {
+    gap: 8px;
+    min-height: 64px !important;
+    padding-inline: 10px;
+  }
+}
+
 /* Brand transition */
 .brand-fade-enter-active, .brand-fade-leave-active { transition: opacity 0.15s; }
 .brand-fade-enter-from, .brand-fade-leave-to { opacity: 0; }
+@media (max-width: 399px) {
+  :deep(.st-topbar .v-toolbar__content) { gap: 0; padding-inline: 0; }
+  :deep(.st-topbar .v-btn) { margin-inline-start: 0; }
+}
 @media (max-width: 359px) {
   .app-bar-logo-wrap { width: 26px; height: 26px; margin-right: 0 !important; }
   .st-topbar .v-toolbar-title { font-size: 1rem; }

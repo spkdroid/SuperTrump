@@ -73,7 +73,7 @@ body {
     radial-gradient(circle at 14% 0%, rgba(var(--st-primary-rgb), 0.11) 0%, transparent 34%),
     radial-gradient(circle at 86% 6%, rgba(var(--st-secondary-rgb), 0.08) 0%, transparent 30%),
     var(--st-bg) !important;
-  line-height: 1.5;
+  line-height: 1.55;
   letter-spacing: -0.01em;
 }
 
@@ -108,6 +108,7 @@ body {
   align-items: center;
   margin-bottom: 22px;
   gap: 16px;
+  row-gap: 12px;
 }
 
 .st-page-title {
@@ -122,6 +123,7 @@ body {
 .st-page-subtitle {
   margin-top: 4px;
   font-size: 0.93rem;
+  line-height: 1.45;
   color: var(--st-text-muted);
 }
 
@@ -181,6 +183,17 @@ body {
 .st-avatar-initial-sm { font-size: 9px; }
 .st-avatar-initial-md { font-size: 11px; }
 .st-avatar-initial-lg { font-size: 12px; }
+
+@media (max-width: 600px) {
+  .st-header-row {
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+
+  .st-page-subtitle {
+    font-size: 0.98rem;
+  }
+}
 
 /* Headings and dense labels share the display font for a cleaner hierarchy. */
 .st-page-title,

@@ -8,9 +8,11 @@
   >
     <v-card color="surface" rounded="xl" class="round-sheet">
       <v-card-title class="pa-5 pb-0 d-flex align-center">
-        <v-icon :color="lastRound ? 'warning' : 'primary'" class="mr-2">mdi-plus-circle</v-icon>
-        {{ lastRound ? 'Last Round' : 'Record Round' }} {{ (game?.current_round ?? 0) + 1 }}
-        <v-chip v-if="lastRound" color="warning" size="x-small" label class="ml-2">
+        <v-icon :color="effectiveLastRound ? 'warning' : 'primary'" class="mr-2">
+          {{ round ? 'mdi-pencil-circle' : 'mdi-plus-circle' }}
+        </v-icon>
+        {{ round ? 'Edit Round' : effectiveLastRound ? 'Last Round' : 'Record Round' }} {{ roundNumber }}
+        <v-chip v-if="effectiveLastRound" color="warning" size="x-small" label class="ml-2">
           2× scores
         </v-chip>
         <v-spacer />
@@ -39,7 +41,7 @@
           <!-- ── Step 1: Bid Details ──────────────────────── -->
           <v-stepper-window-item :value="1">
             <div class="pa-5">
-              <PlayOrder :players="players" :round-number="game.current_round + 1"
+              <PlayOrder :players="players" :round-number="roundNumber"
                 :bid-amount="form.wasUpgradedTo56 ? undefined : form.bidAmount"
                 :bidder-id="form.bidderId" class="mb-4" />
               <div class="text-subtitle-2 text-medium-emphasis mb-4">
@@ -92,12 +94,12 @@
                   hide-details
                 />
               </div>
-              <div class="bid-presets mb-5">
+              <div class="bid-presets quick-bid-row mb-5">
                 <v-chip
                   v-for="b in [28,30,32,35,36,38,40,42,44,46,50,52,56]"
                   :key="b"
                   :color="form.bidAmount === b ? 'primary' : undefined"
-                  size="x-small"
+                  size="small"
                   label
                   class="cursor-pointer"
                   @click="form.bidAmount = b"
@@ -147,12 +149,12 @@
               <div class="mt-5">
                 <div class="d-flex align-center mb-2">
                   <span class="text-subtitle-2 text-medium-emphasis">Partner Card(s) Asked</span>
-                  <v-chip size="x-small" class="ml-2"
+                  <v-chip size="small" class="ml-2"
                     :color="form.partnerCards.length ? 'primary' : undefined">
-                    {{ form.partnerCards.length }}&nbsp;/&nbsp;{{ form.partnerCards.includes('JOKER') ? 1 : 2 }}
+                    {{ form.partnerCards.length }}&nbsp;/&nbsp;2
                   </v-chip>
                   <v-spacer />
-                  <v-btn v-if="form.partnerCards.length" variant="text" size="x-small"
+                  <v-btn v-if="form.partnerCards.length" variant="text" size="small"
                     color="error" @click="form.partnerCards = []">Clear</v-btn>
                 </div>
 
@@ -266,12 +268,12 @@
                     hide-details
                   />
                 </div>
-                <div class="bid-presets">
+                <div class="bid-presets quick-bid-row">
                   <v-chip
                     v-for="b in [28,30,32,35,36,38,40,42,44,46,50,52,56]"
                     :key="b"
                     :color="form.bidAmount === b ? 'primary' : undefined"
-                    size="x-small"
+                    size="small"
                     label
                     class="cursor-pointer"
                     @click="form.bidAmount = b"
@@ -387,12 +389,12 @@
                     hide-details
                   />
                 </div>
-                <div class="bid-presets">
+                <div class="bid-presets quick-bid-row">
                   <v-chip
                     v-for="b in [28,30,32,35,36,38,40,42,44,46,50,52,56]"
                     :key="b"
                     :color="form.bidAmount === b ? 'primary' : undefined"
-                    size="x-small"
+                    size="small"
                     label
                     class="cursor-pointer"
                     @click="form.bidAmount = b"
@@ -515,6 +517,19 @@
           <!-- ── Step 4: Confirm / Score Preview ──────────────── -->
           <v-stepper-window-item :value="4">
             <div class="pa-5">
+              <div class="text-subtitle-2 text-medium-emphasis mb-4">Round Review</div>
+
+              <div class="review-grid mb-4">
+                <div
+                  v-for="item in reviewItems"
+                  :key="item.key"
+                  class="review-item"
+                >
+                  <div class="review-label">{{ item.label }}</div>
+                  <div class="review-value">{{ item.value }}</div>
+                </div>
+              </div>
+
               <div class="round-intel-panel compact mb-4">
                 <div class="round-intel-head">
                   <div class="d-flex align-center gap-2">
@@ -541,8 +556,10 @@
               </div>
 
               <!-- Last Round 2× notice -->
+              <div class="text-subtitle-2 text-medium-emphasis mb-3">Score Breakdown</div>
+
               <v-alert
-                v-if="lastRound"
+                v-if="effectiveLastRound"
                 color="warning"
                 variant="tonal"
                 density="compact"
@@ -569,6 +586,25 @@
                 · Bidder {{ signed(preview.bidderScore) }}
                 {{ form.partnerIds.length ? `· Each partner ${signed(preview.partnerScoreEach)}` : '· Solo' }}
               </v-chip>
+
+              <div class="formula-grid mb-4">
+                <div
+                  v-for="row in scoreBreakdownRows"
+                  :key="row.key"
+                  class="formula-row"
+                >
+                  <div class="formula-main">
+                    <v-icon :color="row.color" size="18">{{ row.icon }}</v-icon>
+                    <div>
+                      <div class="formula-label">{{ row.label }}</div>
+                      <div class="formula-detail">{{ row.detail }}</div>
+                    </div>
+                  </div>
+                  <v-chip :color="row.color" size="small" variant="tonal" label>
+                    {{ row.value }}
+                  </v-chip>
+                </div>
+              </div>
 
               <!-- Score table -->
               <v-table density="compact" class="score-preview-table rounded-lg mb-4">
@@ -689,7 +725,7 @@
           :loading="saving"
           @click="saveRound"
         >
-          Save Round
+          {{ round ? 'Save Changes' : 'Save Round' }}
         </v-btn>
       </div>
     </v-card>
@@ -700,13 +736,19 @@
 import { ref, computed, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import PlayOrder from '@/components/PlayOrder.vue'
-import { gamesAPI } from '@/api'
+import { gamesAPI, roundsAPI } from '@/api'
 import { getBidType, BID_TYPE_LABELS, calculateScores } from '@/utils/scoring'
 
-const props  = defineProps({ modelValue: Boolean, game: Object, lastRound: Boolean })
+const props  = defineProps({
+  modelValue: Boolean,
+  game: Object,
+  lastRound: Boolean,
+  round: { type: Object, default: null },
+})
 const emit   = defineEmits(['update:modelValue', 'saved'])
 
 const { xs } = useDisplay()
+const roundNumber = computed(() => props.round?.round_number ?? (props.game?.current_round ?? 0) + 1)
 const stepWindow = ref(null)
 const step   = ref(1)
 const saving = ref(false)
@@ -723,16 +765,25 @@ const form = ref({
   notes:                  '',
 })
 
+function emptyForm() {
+  return {
+    bidderId: null,
+    bidAmount: 28,
+    wasUpgradedTo56: false,
+    bidAmountOnEnterStep3: null,
+    trumpSuit: 'spades',
+    partnerCards: [],
+    partnerIds: [],
+    pointsWon: 0,
+    notes: '',
+  }
+}
+
 // Reset form when dialog opens
 watch(() => props.modelValue, v => {
   if (v) {
     step.value = 1
-    form.value = {
-      bidderId: null, bidAmount: 28, wasUpgradedTo56: false,
-      bidAmountOnEnterStep3: null,
-      trumpSuit: 'spades', partnerCards: [],
-      partnerIds: [], pointsWon: 0, notes: '',
-    }
+    form.value = props.round ? formFromRound(props.round) : emptyForm()
   }
 })
 
@@ -775,7 +826,12 @@ const isMidgameResultChange = computed(() =>
 )
 
 const computedBidType = computed(() => {
-  if (form.value.bidAmount !== 56 && isMidgameResultChange.value) return 'midgame_changed'
+  if (form.value.bidAmount === 56) return getBidType(56, form.value.wasUpgradedTo56)
+  if (isMidgameResultChange.value) return 'midgame_changed'
+  if (
+    props.round?.bid_type === 'midgame_changed' &&
+    scoreNumber(form.value.bidAmount) === scoreNumber(props.round.bid_amount)
+  ) return 'midgame_changed'
   return getBidType(form.value.bidAmount, form.value.wasUpgradedTo56)
 })
 
@@ -787,9 +843,89 @@ const bidTypeColor = computed(() => ({
 
 const bidWon = computed(() => form.value.pointsWon >= form.value.bidAmount)
 
-const preview = computed(() =>
-  calculateScores(form.value.bidAmount, computedBidType.value, bidWon.value, form.value.partnerIds.length, props.lastRound)
+const effectiveLastRound = computed(() =>
+  props.lastRound || inferExistingRoundLastRound(props.round)
 )
+
+const preview = computed(() =>
+  calculateScores(form.value.bidAmount, computedBidType.value, bidWon.value, form.value.partnerIds.length, effectiveLastRound.value)
+)
+
+const partnerNames = computed(() =>
+  form.value.partnerIds
+    .map(id => playerById(id)?.name)
+    .filter(Boolean)
+)
+
+const opponentNames = computed(() =>
+  opponentIds.value
+    .map(id => playerById(id)?.name)
+    .filter(Boolean)
+)
+
+const partnerCardSummary = computed(() =>
+  form.value.partnerCards.length
+    ? form.value.partnerCards.map(id => partnerCardLabel(id)).join(', ')
+    : 'None recorded'
+)
+
+const reviewItems = computed(() => [
+  { key: 'bidder', label: 'Bidder', value: bidderName.value },
+  { key: 'bid', label: 'Bid', value: `${form.value.bidAmount} ${bidTypeLabel.value}` },
+  { key: 'trump', label: 'Trump', value: suitOptions.find(s => s.value === form.value.trumpSuit)?.label || 'Not set' },
+  { key: 'cards', label: 'Partner Cards', value: partnerCardSummary.value },
+  { key: 'partners', label: 'Partners', value: partnerNames.value.length ? partnerNames.value.join(', ') : 'Solo bid' },
+  { key: 'opponents', label: 'Opponents', value: opponentNames.value.length ? opponentNames.value.join(', ') : 'None' },
+  { key: 'points', label: 'Points Won', value: `${form.value.pointsWon} of 56` },
+  { key: 'notes', label: 'Notes', value: form.value.notes?.trim() || 'None' },
+])
+
+const scoreBreakdownRows = computed(() => {
+  const bidderScore = preview.value?.bidderScore ?? 0
+  const partnerScore = preview.value?.partnerScoreEach ?? 0
+  const partnerTotal = preview.value?.partnerTotalScore ?? 0
+  const rows = [
+    {
+      key: 'bidder',
+      label: 'Bidder score',
+      detail: bidWon.value ? 'Bidding team made the bid' : 'Bidding team missed the bid',
+      value: signed(bidderScore),
+      icon: 'mdi-crown-outline',
+      color: bidderScore >= 0 ? 'success' : 'error',
+    },
+    {
+      key: 'partner',
+      label: 'Partner score',
+      detail: form.value.partnerIds.length
+        ? `${form.value.partnerIds.length} partner${form.value.partnerIds.length === 1 ? '' : 's'}, ${signed(partnerTotal)} total`
+        : 'No partner scores will be applied',
+      value: `${signed(partnerScore)} each`,
+      icon: 'mdi-handshake-outline',
+      color: partnerScore >= 0 ? 'success' : 'error',
+    },
+    {
+      key: 'opponents',
+      label: 'Opponent score',
+      detail: `${opponentIds.value.length} opposing player${opponentIds.value.length === 1 ? '' : 's'}`,
+      value: '+0 each',
+      icon: 'mdi-shield-outline',
+      color: 'grey',
+    },
+  ]
+
+  if (effectiveLastRound.value) {
+    rows.push({
+      key: 'last-round',
+      label: 'Last round',
+      detail: 'Bidder and partner scores are doubled after calculation',
+      value: 'x2',
+      icon: 'mdi-flag-checkered',
+      color: 'warning',
+    })
+  }
+
+  return rows
+})
 
 const pointMargin = computed(() => scoreNumber(form.value.pointsWon) - scoreNumber(form.value.bidAmount))
 
@@ -868,9 +1004,28 @@ function partnerCardLabel(id) {
   return `${rankName} of ${suitName}`
 }
 
+function partnerCardIdFromLabel(label = '') {
+  const clean = String(label || '').trim()
+  if (!clean) return null
+  if (/^(super trump(?:\s*\(joker\))?|joker)$/i.test(clean)) return 'JOKER'
+
+  const match = clean.match(/^(.+?) of (Spades|Clubs|Hearts|Diamonds)$/i)
+  if (!match) return null
+
+  const rank = PARTNER_RANKS.find(r => r.name.toLowerCase() === match[1].trim().toLowerCase())?.key
+  const suit = PARTNER_SUITS.find(s => s.name.toLowerCase() === match[2].trim().toLowerCase())?.key
+  return rank && suit ? `${rank}_${suit}` : null
+}
+
+function partnerCardIdsFromText(text = '') {
+  return String(text || '')
+    .split(',')
+    .map(partnerCardIdFromLabel)
+    .filter(Boolean)
+    .slice(0, 2)
+}
+
 function isPartnerCardDisabled(id) {
-  // If Joker is selected, all other cards are locked
-  if (form.value.partnerCards.includes('JOKER') && id !== 'JOKER') return true
   // Max 2 cards reached and this one isn’t selected
   if (form.value.partnerCards.length >= 2 && !form.value.partnerCards.includes(id)) return true
   return false
@@ -881,9 +1036,6 @@ function togglePartnerCard(id) {
   const idx   = cards.indexOf(id)
   if (idx >= 0) { cards.splice(idx, 1); return }
   if (isPartnerCardDisabled(id)) return
-  if (id === 'JOKER') { form.value.partnerCards = ['JOKER']; return }
-  // If Joker was previously selected, replace it
-  if (cards.includes('JOKER')) { form.value.partnerCards = [id]; return }
   cards.push(id)
 }
 
@@ -894,6 +1046,35 @@ const suitOptions = [
   { value: 'clubs',    icon: '♣', label: 'Clubs',    color: 'info',           textColor: '#1D4ED8' },
   { value: 'no_trump', icon: '🚫', label: 'No Trump', color: 'grey',          textColor: '#9CA3AF' },
 ]
+
+function formFromRound(round) {
+  const participants = Array.isArray(round?.participants) ? round.participants : []
+  return {
+    bidderId: round?.bidder_id ?? null,
+    bidAmount: scoreNumber(round?.bid_amount) || 28,
+    wasUpgradedTo56: round?.bid_type === 'upgraded_56',
+    bidAmountOnEnterStep3: null,
+    trumpSuit: round?.trump_suit || 'spades',
+    partnerCards: partnerCardIdsFromText(round?.partner_cards_asked || ''),
+    partnerIds: participants
+      .filter(participant => participant.role === 'partner')
+      .map(participant => participant.player_id),
+    pointsWon: scoreNumber(round?.points_won_by_bidding_team),
+    notes: round?.notes || '',
+  }
+}
+
+function inferExistingRoundLastRound(round) {
+  if (!round) return false
+  const participants = Array.isArray(round.participants) ? round.participants : []
+  const partnerCount = participants.filter(participant => participant.role === 'partner').length
+  const bidWon = Boolean(round.bid_won)
+  const normal = calculateScores(scoreNumber(round.bid_amount), round.bid_type, bidWon, partnerCount, false)
+  const doubled = calculateScores(scoreNumber(round.bid_amount), round.bid_type, bidWon, partnerCount, true)
+
+  return scoreNumber(round.bidder_score) === scoreNumber(doubled.bidderScore) &&
+    scoreNumber(round.bidder_score) !== scoreNumber(normal.bidderScore)
+}
 
 function scoreNumber(value) { return Number(value) || 0 }
 function signed(value) {
@@ -921,7 +1102,7 @@ const canProceed = computed(() => {
 async function saveRound() {
   saving.value = true
   try {
-    await gamesAPI.addRound(props.game.id, {
+    const payload = {
       bidderId:                  form.value.bidderId,
       bidAmount:                 form.value.bidAmount,
       bidType:                   computedBidType.value,
@@ -931,8 +1112,10 @@ async function saveRound() {
       pointsWonByBiddingTeam:    form.value.pointsWon,
       partnerCardsAsked:         form.value.partnerCards.map(id => partnerCardLabel(id)).join(', '),
       notes:                     form.value.notes,
-      isLastRound:               props.lastRound,
-    })
+      isLastRound:               effectiveLastRound.value,
+    }
+    if (props.round?.id) await roundsAPI.update(props.round.id, payload)
+    else await gamesAPI.addRound(props.game.id, payload)
     emit('saved')
   } finally { saving.value = false }
 }
@@ -960,6 +1143,15 @@ async function saveRound() {
 .player-chip:hover    { background: var(--st-soft-fill-strong); }
 .player-chip.selected { border-color: rgb(var(--st-primary-rgb)); background: rgba(var(--st-primary-rgb), 0.16); }
 .player-chip.selected-partner { border-color: #0EA5E9; background: rgba(14,165,233,0.14); }
+
+.quick-bid-row {
+  row-gap: 8px;
+}
+
+.quick-bid-row :deep(.v-chip) {
+  min-height: 30px;
+  font-weight: 700;
+}
 
 .score-preview-table thead tr th {
   background: rgba(var(--st-primary-rgb), 0.08) !important;
@@ -1028,9 +1220,86 @@ async function saveRound() {
   overflow-wrap: anywhere;
 }
 
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.review-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--st-soft-fill);
+  border: 1px solid var(--st-border);
+}
+
+.review-label {
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--st-text-muted);
+}
+
+.review-value {
+  margin-top: 4px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  font-weight: 800;
+  color: rgb(var(--v-theme-on-surface));
+  overflow-wrap: anywhere;
+}
+
+.formula-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.formula-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--st-soft-fill);
+  border: 1px solid var(--st-border);
+}
+
+.formula-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.formula-label {
+  font-size: 0.84rem;
+  line-height: 1.2;
+  font-weight: 900;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.formula-detail {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: var(--st-text-muted);
+}
+
 @media (max-width: 640px) {
   .round-intel-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .formula-row {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

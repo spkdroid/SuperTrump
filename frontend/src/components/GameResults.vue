@@ -8,12 +8,13 @@
         <header>
           <v-btn icon="mdi-close" aria-label="Close results" variant="text" @click="open = false" />
           <p>{{ game.name }}</p>
-          <h1>{{ champions.length > 1 ? 'Champions' : 'Champion' }}</h1>
+          <h1>Congratulations!</h1>
         </header>
         <div class="stage">
           <CheerDancer />
           <div>
             <div class="cup" aria-hidden="true">🏆</div>
+            <small>{{ champions.length > 1 ? 'Champions' : 'Champion' }}</small>
             <h2 v-for="player in champions" :key="player.player_id">{{ player.player_name }}</h2>
             <strong v-if="champions.length">{{ formatScore(champions[0].current_score) }}</strong>
           </div>
@@ -44,6 +45,21 @@
             <strong>{{ formatScore(entry.current_score) }}</strong>
           </div>
         </section>
+        <section v-if="stats.length" class="mt-3">
+          <h3>Game stats</h3>
+          <div v-for="stat in stats" :key="stat.key" class="standing-row">
+            <v-icon size="19">{{ stat.icon }}</v-icon>
+            <div><b>{{ stat.label }}</b><small>{{ stat.detail }}</small></div>
+            <strong>{{ stat.value }}</strong>
+          </div>
+        </section>
+        <section v-if="achievements.length" class="mt-3">
+          <h3>Achievements</h3>
+          <div v-for="award in achievements" :key="award.key" class="standing-row">
+            <v-icon size="19">{{ award.icon }}</v-icon>
+            <div><b>{{ award.title }} · {{ award.playerName }}</b><small>{{ award.detail }}</small></div>
+          </div>
+        </section>
         <footer>
           <v-btn rounded="lg" color="white" variant="outlined" to="/games?new=1">New Game</v-btn>
           <v-btn rounded="lg" color="#ffdb75" @click="open = false">View Results</v-btn>
@@ -65,6 +81,8 @@ const props = defineProps({
   game: { type: Object, required: true },
   leaderboard: { type: Array, required: true },
   awards: { type: Array, default: () => [] },
+  stats: { type: Array, default: () => [] },
+  achievements: { type: Array, default: () => [] },
 })
 const atRank = rank => props.leaderboard.filter(p => Number(p.final_rank || p.rank) === rank)
 const champions = computed(() => atRank(1))
@@ -92,7 +110,7 @@ const confetti = Array.from({ length: 54 }, (_, i) => ({
 header { position: relative; padding: 4px 42px; }
 header .v-btn { position: absolute; right: 0; top: 0; }
 header p, small { display: block; color: #c3d8ff; }
-h1 { font: 700 clamp(1.7rem, 6vw, 2.4rem)/1.25 var(--st-font-display); color: #ffe29c; }
+h1 { font: 700 clamp(1.15rem, 5.4vw, 2.4rem)/1.25 var(--st-font-display); color: #ffe29c; }
 .stage { display: grid; grid-template-columns: 28% 1fr 28%; align-items: center; margin-block: 8px 16px; }
 .stage h2 { font-size: clamp(1.1rem, 4vw, 1.6rem); line-height: 1.2; }
 .stage strong { font-size: 2rem; color: #ffe29c; }

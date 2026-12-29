@@ -88,12 +88,12 @@
                   {{ initials(player.name) }}
                 </span>
               </v-avatar>
-              <div class="d-flex align-center">
-                <v-btn icon="mdi-chart-box-outline" size="x-small" variant="text" color="info"
+              <div class="d-flex align-center player-actions">
+                <v-btn icon="mdi-chart-box-outline" size="small" variant="text" color="info" class="player-action-btn"
                   @click="openAnalytics(player)" />
-                <v-btn icon="mdi-pencil" size="x-small" variant="text" color="primary"
+                <v-btn icon="mdi-pencil" size="small" variant="text" color="primary" class="player-action-btn"
                   @click="openEdit(player)" />
-                <v-btn v-if="store.isAdmin" icon="mdi-delete" size="x-small" variant="text" color="error"
+                <v-btn v-if="store.isAdmin" icon="mdi-delete" size="small" variant="text" color="error" class="player-action-btn"
                   @click="confirmDelete(player)" />
               </div>
             </div>
@@ -615,6 +615,15 @@ watch(() => store.dataRefreshToken, async () => {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.player-actions {
+  gap: 4px;
+}
+
+.player-action-btn {
+  min-width: 34px;
+  min-height: 34px;
+}
+
 .players-search {
   flex: 1 1 320px;
   min-width: 240px;
@@ -671,5 +680,6 @@ watch(() => store.dataRefreshToken, async () => {
   .player-card .v-btn { width: 42px; height: 42px; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .stat-item { display: flex; align-items: center; justify-content: space-around; }
+  .player-actions { gap: 6px; }
 }
 </style>

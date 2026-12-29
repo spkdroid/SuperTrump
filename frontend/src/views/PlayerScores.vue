@@ -455,7 +455,7 @@ function eventLabel(event) {
   if (event.type === 'round_won') return 'Bid Won'
   if (event.type === 'round_lost') return 'Bid Lost'
   if (event.type === 'round_deleted') return 'Undo Round'
-  if (event.type === 'game_completed') return 'Game Over'
+  if (event.type === 'game_completed') return 'Congratulations'
   if (event.type === 'game_created') return 'Match Live'
   return 'Update'
 }

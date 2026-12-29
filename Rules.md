@@ -49,3 +49,5 @@ The bidding team wins when it collects at least its bid. Each partner scores ind
 Round half bids down before applying the sign. Any bidding team member can upgrade to 56 with at least two cards left in hand.
 
 The top three places earn gold, silver and bronze medals. Tied players share their place. For example, two players tied for second each earn silver and the next player is fourth.
+
+See the [scoring examples](README.md#examples) for wins, losses and the last round.

@@ -52,6 +52,7 @@ export const gamesAPI = {
 
 export const roundsAPI = {
   get:    (id) => api.get(`/rounds/${id}`),
+  update: (id, data) => api.put(`/rounds/${id}`, data),
   remove: (id) => api.delete(`/rounds/${id}`),
 }
 

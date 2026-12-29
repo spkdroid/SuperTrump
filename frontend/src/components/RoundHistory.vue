@@ -118,6 +118,15 @@
             </td>
             <td class="pr-5 text-right">
               <v-btn
+                v-if="canEdit"
+                icon="mdi-pencil-outline"
+                :aria-label="`Edit round ${round.round_number}`"
+                size="x-small"
+                variant="text"
+                color="primary"
+                @click.stop="emit('edit', round)"
+              />
+              <v-btn
                 v-if="props.canDelete"
                 icon="mdi-delete-outline"
                 size="x-small"
@@ -181,6 +190,8 @@
                       {{ round.notes }}
                     </div>
                   </div>
+                  <v-btn v-if="compact && canEdit" class="mt-3" color="primary" variant="text"
+                    prepend-icon="mdi-pencil-outline" @click="emit('edit', round)">Edit round</v-btn>
                   <v-btn v-if="compact && canDelete" class="mt-3" color="error" variant="text"
                     prepend-icon="mdi-undo" @click="confirmDelete(round)">Undo round</v-btn>
                 </div>
@@ -224,9 +235,10 @@ const { smAndDown: compact } = useDisplay()
 const props = defineProps({
   players: { type: Array, default: () => [] },
   rounds: { type: Array, default: () => [] },
+  canEdit: { type: Boolean, default: false },
   canDelete: { type: Boolean, default: true },
 })
-const emit  = defineEmits(['delete'])
+const emit  = defineEmits(['delete', 'edit'])
 
 const expanded     = ref(null)
 const deleteDialog = ref(false)

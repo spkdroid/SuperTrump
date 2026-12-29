@@ -225,10 +225,25 @@ npm run dev        # Vite dev server at http://localhost:5173
 |---|---:|---:|---:|---:|
 | Normal, 28–39 | +bid | −bid | +half bid | −half bid |
 | Honors, 40–55 | +bid | −2 × bid | +half bid | −half bid |
+| Mid-game change below 56 | +bid | −2 × bid | +half bid | −half bid |
 | Opening 56 | +112 | −224 | +56 | −28 |
 | Upgraded to 56 | +84 | −168 | +28 | −28 |
 
 Round half bids down before applying the sign. Each partner receives the listed amount. Opponents score zero. **Last Round** doubles all scores. A changed bid below 56 on the Result step uses Honors scoring. For 56, choose **Initial bid** or **Mid-game upgrade**.
+
+### Examples
+
+```
+Bid 36, Won  -> Bidder +36,  each partner +18
+Bid 36, Lost -> Bidder -36,  each partner -18
+Bid 40, Won  -> Bidder +40,  each partner +20
+Bid 40, Lost -> Bidder -80,  each partner -20
+Bid 56, Won  -> Bidder +112, each partner +56
+Bid 56, Lost -> Bidder -224, each partner -28
+Mid-game 56, Won  -> Bidder +84,  each partner +28
+Mid-game 56, Lost -> Bidder -168, each partner -28
+Last-round Bid 40, Won -> Bidder +80, each partner +40
+```
 
 ## Seating and play
 
