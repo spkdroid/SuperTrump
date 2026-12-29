@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { loadSession } from '@/utils/session'
+import { updateReady } from '@/utils/update'
 
 const routes = [
   {
@@ -23,6 +24,12 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
+  // Load the new version when moving to another page, so nothing is interrupted
+  if (updateReady.value) {
+    window.location.assign(to.fullPath)
+    return false
+  }
+
   const session = loadSession()
   const isLoggedIn = Boolean(session?.username)
   const isPublic = Boolean(to.meta?.public)

@@ -103,6 +103,12 @@
         </v-card-text>
       </v-card>
     </v-dialog>
+    <v-snackbar :model-value="updateReady" :timeout="-1" location="top" color="primary">
+      A new version is ready. Reload to keep sound working.
+      <template #actions>
+        <v-btn variant="text" @click="reloadApp">Reload</v-btn>
+      </template>
+    </v-snackbar>
   </v-app>
 </template>
 
@@ -112,6 +118,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDisplay, useTheme } from 'vuetify'
 import { useAppStore } from '@/store'
 import { bindTapSounds, soundEnabled, toggleSound } from '@/utils/sound'
+import { updateReady, watchForUpdates } from '@/utils/update'
 
 const store       = useAppStore()
 const route       = useRoute()
@@ -156,6 +163,9 @@ const rulesSections = [
   },
 ]
 
+let stopUpdateChecks = null
+function reloadApp() { window.location.reload() }
+
 function doLogout() {
   store.logout()
   router.push('/login')
@@ -178,10 +188,12 @@ onMounted(() => {
   themeName.value = savedTheme || (prefersDark ? 'supertrump-dark' : 'supertrump-light')
   applyTheme(themeName.value)
   unbindTapSounds = bindTapSounds()
+  stopUpdateChecks = watchForUpdates()
 })
 
 onBeforeUnmount(() => {
   unbindTapSounds?.()
+  stopUpdateChecks?.()
 })
 
 watch(themeName, (next) => {
