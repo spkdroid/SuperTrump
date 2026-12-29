@@ -11,6 +11,14 @@
           <h1>Congratulations!</h1>
         </header>
         <div class="stage">
+          <div class="sideline" aria-hidden="true">
+            <svg viewBox="0 0 64 36" fill="none">
+              <path d="M2 18Q32 -15 62 18Q32 51 2 18Z" fill="#bd5729" stroke="#ffe1a1" stroke-width="2" />
+              <path d="M4 19Q32 29 60 19Q32 47 4 19Z" fill="#85341b" />
+              <path d="M13 9Q18 18 13 27M51 9Q46 18 51 27" stroke="white" stroke-width="4" />
+              <path d="M21 16H43M25 12V20M32 12V20M39 12V20" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </div>
           <CheerDancer />
           <div>
             <div class="cup" aria-hidden="true">🏆</div>
@@ -111,8 +119,36 @@ header { position: relative; padding: 4px 42px; }
 header .v-btn { position: absolute; right: 0; top: 0; }
 header p, small { display: block; color: #c3d8ff; }
 h1 { font: 700 clamp(1.15rem, 5.4vw, 2.4rem)/1.25 var(--st-font-display); color: #ffe29c; }
-.stage { display: grid; grid-template-columns: 28% 1fr 28%; align-items: center; margin-block: 8px 16px; }
-.stage h2 { font-size: clamp(1.1rem, 4vw, 1.6rem); line-height: 1.2; }
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 31% minmax(0, 1fr) 31%;
+  align-items: center;
+  margin-block: 20px 16px;
+  padding-bottom: 22px;
+}
+.stage .dancer { align-self: end; }
+.sideline {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 23%;
+  display: grid;
+  place-items: end center;
+  background: linear-gradient(180deg, transparent, #08635899 50%, #0a5349);
+  border-radius: 0 0 12px 12px;
+}
+.sideline::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 8px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #c3fff67a 0 2px, transparent 2px 5%);
+  border-bottom: 2px solid #c3fff67a;
+}
+.sideline svg { position: relative; width: 40px; transform: rotate(-18deg); }
+.stage h2 { margin-inline: 14%; font-size: clamp(1rem, 4vw, 1.6rem); line-height: 1.2; }
 .stage strong { font-size: 2rem; color: #ffe29c; }
 .cup { font-size: clamp(3rem, 13vw, 5rem); line-height: 1.3; filter: drop-shadow(0 0 22px #ffcf6455); }
 .awards, footer, .podium { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
