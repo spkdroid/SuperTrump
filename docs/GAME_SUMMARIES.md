@@ -15,430 +15,392 @@ scripts that fit, and joins recorded clips to tell the story.
 
 **Used when:** The winner is ahead by 20 points or fewer. **Clips:** `sum-photo-finish-*.mp3`
 
-> Hold your breath, everyone, because this one went right down to the wire!
+> Oh man, are you kidding me? What a finish! I still can't sit down. This one was tight, folks. Like, crazy tight.
 >
-> After {rounds} rounds of bidding, bluffing, and second guessing, almost nothing separated the top two players.
+> Rounds played? {rounds}!
 >
-> On one side of the scoreboard stood {winner}.
+> And after all that, there's basically nothing between the top two. In one corner, you've got... {winner}!
 >
-> Right behind, refusing to blink, was {second}.
+> And right there, not backing off one bit... {second}!
 >
-> The lead changed hands {leadChanges} times, and nobody could relax for a single card.
+> Lead changes? {leadChanges}!
 >
-> One more point here, one broken bid there, and we could be telling a very different story.
+> You could not look away. One more made bid, one lousy card, and we're talking about a totally different winner right now.
 >
-> But the final score is in, and by the thinnest of margins, your champion is {winner}!
+> But hey, somebody had to take it. And by a hair, by a whisker, it goes to... {winner}!
 >
-> And hold your head high, {second}.
->
-> Games like this are exactly why we shuffle the deck again. What a finish!
+> Tough break for second place, but come on, that was awesome to watch. You know what? Run it back. Seriously, somebody deal the cards, let's go again!
 
-## 2. Landslide
+## 2. Blowout
 
 **Used when:** The winner is ahead by 150 points or more. **Clips:** `sum-landslide-*.mp3`
 
-> Ladies and gentlemen, that was not a card game. That was a statement!
+> Whoa, whoa, whoa. Somebody check the scoreboard, because that was a blowout! That wasn't even close, folks.
 >
-> When the dust settled after {rounds} rounds, one name towered over the entire scoreboard: {winner}!
+> Running away with it, all by themselves out there... {winner}!
 >
-> Everybody else was playing for second place, and that honor goes to {second}.
+> I mean, what do you even do about that? They tried big bids. They tried switching partners. I'm pretty sure somebody tried switching chairs. Nothing worked!
 >
-> Completing the podium, with plenty to be proud of, is {third}.
+> Best of the rest today... {second}!
 >
-> The table made {made} bids along the way, but nobody could close that gap.
+> And grabbing that third spot... {third}!
 >
-> They tried big bids. They tried brave partners. They probably tried lucky chairs.
+> Nice effort, but let's be honest, everybody else was playing for second. Some days you're just on fire, and every card you touch turns into points.
 >
-> None of it worked, because some days the cards simply choose their favorite.
+> So go ahead, talk some trash, you've earned it. But heads up, because next game, everybody at this table is coming for you.
 >
-> So take a bow, enjoy the bragging rights, and remember that everyone is coming for you next time.
->
-> A runaway victory for {winner}!
+> What a performance from... {winner}!
 
-## 3. The Great Comeback
+## 3. The Comeback
 
 **Used when:** The winner was fourth or lower at the halfway point. **Clips:** `sum-comeback-*.mp3`
 
-> If you stopped watching at halftime, you missed the whole story!
+> Okay, if you left at halftime, I feel bad for you, because you missed the whole thing! What a comeback!
 >
-> At the midway point, all eyes were on the leader, {halfLeader}.
+> So let's rewind. Halfway through, the player out in front was... {halfLeader}!
 >
-> Our eventual winner was way down the scoreboard, and almost nobody was paying attention.
+> And our winner? Not even in the top three. Nobody was talking about them. Nobody was worried. Big mistake!
 >
-> Big mistake!
+> Because then they got hot. A good hand here, a big bid there, and all of a sudden, it's a ball game!
 >
-> Hand by hand, point by point, the climb began.
+> They grabbed the lead for good in round... {lastLeadRound}!
 >
-> And in round {lastLeadRound}, the comeback was complete, with a lead that would never be given back.
+> And that was it. Lights out. Your comeback champ, ladies and gentlemen... {winner}!
 >
-> From the middle of the pack to the very top of the table, your champion is {winner}!
+> In second, probably still going, wait, what just happened... {second}!
 >
-> Finishing in second place, and probably still wondering what happened, is {second}.
->
-> So here is the lesson for today, card players. Never, ever count anyone out until the last card falls.
+> That's why you play all the rounds, folks. You're never out of it. Never! Man, I love this game.
 
-## 4. Front Runner
+## 4. Start to Finish
 
 **Used when:** The winner took the lead for good in the first half. **Clips:** `sum-front-runner-*.mp3`
 
-> Some players chase the lead. Today, one player simply owned it.
+> You want to know how to win a card game? Get out in front, and just don't let go. That's what we saw today!
 >
-> The decisive move came early, in round {lastLeadRound}.
+> The lead was locked up early, all the way back in round... {lastLeadRound}!
 >
-> That is when {winner} went to the front, and never looked back!
+> And after that? Good luck catching... {winner}!
 >
-> For the rest of the game, the whole table took turns trying to catch up.
+> Everybody took a shot at it. Big bids, sneaky bids, you name it. And every single time, the leader had an answer.
 >
-> The closest challenger was {second}.
+> The closest anybody got was... {second}!
 >
-> And also in the hunt was {third}.
+> And hanging in there for third... {third}!
 >
-> But staying in front is harder than getting there. Every opponent is watching you, and every bid is a chance to slip.
+> Look, playing from ahead is not easy. You've got the whole table gunning for you, and one bad stretch, you're toast. But there was no bad stretch. Just solid cards, all game long.
 >
-> There was no slip today. Just calm, steady, confident card playing, all the way to the end.
->
-> After {rounds} rounds, the front runner became the champion. Congratulations, {winner}!
+> Pretty much start to finish, folks. That's how it's done. Give it up for... {winner}!
 
-## 5. Seesaw Battle
+## 5. Back and Forth
 
 **Used when:** The lead changed hands 7 times or more. **Clips:** `sum-seesaw-*.mp3`
 
-> Buckle up, because this game was a roller coaster!
+> Oh boy, buckle up, because this one was all over the place! Back and forth, back and forth. I'm dizzy just looking at the scoreboard!
 >
-> The lead changed hands an incredible {leadChanges} times!
+> You want to know how many times the lead changed? {leadChanges}!
 >
-> Just when somebody got comfortable at the top, somebody else came along and took the seat.
+> Unbelievable! Every time somebody got comfy up top, boom, here comes somebody else.
 >
-> Halfway through, it was {halfLeader} in front.
+> At the half, it was... {halfLeader}!
 >
-> But a halfway lead has never won anyone a trophy.
+> But come on, nobody hands out trophies at halftime. We still had a ton of cards to play.
 >
-> The final twist came in round {lastLeadRound}, and this time, the lead was there to stay.
+> The last big swing came in round... {lastLeadRound}!
 >
-> After {rounds} rounds of pure drama, the last player standing on top is {winner}!
+> And this time, it stuck! When the music stopped, the one still standing was... {winner}!
 >
-> Just behind, after a tremendous battle, came {second}.
+> Right behind, after one heck of a fight... {second}!
 >
-> If your heart is still racing, you are not alone. Somebody pour the tea, and let us all calm down!
+> Whew! I need a snack, I need some water, and I need to see that again. What a game!
 
-## 6. The Late Steal
+## 6. Stolen at the Buzzer
 
 **Used when:** The winner rarely led, then took the lead for good in the last fifth of the game. **Clips:** `sum-late-steal-*.mp3`
 
-> Check your pockets, everyone, because there has been a robbery at the card table!
+> Oh, no way. No way! Did you see that? They stole it! They stole it right at the end!
 >
-> For most of this game, the trophy seemed to be heading somewhere else.
+> For most of this game, our winner was just hanging around, hanging around, waiting for a shot.
 >
-> There were {rounds} rounds played today, and the one that mattered most came very late.
+> Total rounds today? {rounds}!
 >
-> It was round {lastLeadRound}.
+> And when did the lead finally flip for good? Round... {lastLeadRound}!
 >
-> That is when the lead was stolen, and it was never returned.
+> Talk about clutch! That's ice in your veins right there. The one who pulled it off... {winner}!
 >
-> The one who got away with it? None other than {winner}!
+> And man, you've got to feel for second place... {second}!
 >
-> Left looking for clues in second place is {second}.
+> Rounding out the top three... {third}!
 >
-> And a witness to the whole thing, in third, is {third}.
->
-> Perfect timing, nerves of steel, and a finish nobody saw coming. Case closed!
+> That's a heartbreaker for some folks, and a story somebody's going to be telling for a long, long time. You know they're not going to shut up about it. And honestly? I wouldn't either!
 
-## 7. Promises Kept
+## 7. Money in the Bank
 
 **Used when:** At least 65 percent of bids were made. **Clips:** `sum-bid-masters-*.mp3`
 
-> At this table, when somebody made a promise, they kept it!
+> All right, these folks can play! I'm telling you, if somebody called a bid today, you could pretty much put it in the bank.
 >
-> Out of {rounds} rounds, an impressive {made} bids were made.
+> Total rounds? {rounds}!
 >
-> That is not luck. That is good judgment, good partners, and a very good memory for cards.
+> And bids made? {made}!
 >
-> The busiest bidder of them all was {topBidder}, who just could not stay quiet.
+> That is some seriously good card playing. Great calls, great partners, and nobody falling asleep at the wheel.
 >
-> But in a game full of accurate bidding, somebody still has to be the best.
+> The one who just could not stop bidding... {topBidder}!
 >
-> And today, the best of the best was {winner}!
+> Hey, you miss every shot you don't take, right?
 >
-> Following close enough to applaud, in second place, was {second}.
+> But when you add it all up, top of the board, it's... {winner}!
 >
-> To the defenders, we feel your pain. You will get your revenge.
+> And not far off the pace... {second}!
 >
-> For now, let us celebrate a table of players who said it, meant it, and did it!
+> Now, if you were on defense today, yeah, rough day at the office. Shake it off. You'll get them next time. But for the bidders? Oh, that was a clinic!
 
-## 8. Defenders' Day
+## 8. Defense Wins
 
 **Used when:** At least 42 percent of bids were broken. **Clips:** `sum-broken-bids-*.mp3`
 
-> Bidders, beware! The defenders came to play today.
+> Defense! Defense! Oh, I love it! If you came here to make easy bids today, sorry, wrong table!
 >
-> A painful {broken} bids were broken in this game.
+> You want to know how many bids got shut down? {broken}!
 >
-> You could almost hear the hearts cracking around the table.
+> Ouch! I mean, you could see it on their faces. Big smile, big bid, and then, uh oh. Here comes the defense!
 >
-> Confident smiles turned into long silences, and partners suddenly became very interested in the ceiling.
+> And partners were just staring at the ceiling, like, hey, don't look at me.
 >
-> But in the middle of all that wreckage, one player found a way to survive, and to thrive.
+> So who made it out of there in one piece? Your winner... {winner}!
 >
-> Your winner is {winner}!
+> Also hanging tough, in second... {second}!
 >
-> Also escaping the storm, in second place, is {second}.
+> And in third... {third}!
 >
-> And holding on for third, {third}.
->
-> So the next time you feel like raising that bid, take a deep breath, look around the table, and remember this game!
+> That was a grind, folks. Nothing came easy out there. So next time you get that itch to bump up the bid? Maybe, just maybe, take a breath and count your cards first!
 
-## 9. Fifty-Six Fever
+## 9. Going Big
 
 **Used when:** At least half of the rounds were bids of 56. **Clips:** `sum-fifty-six-fever-*.mp3`
 
-> Doctor, we have an emergency! This table has caught fifty-six fever!
+> Okay, does anybody at this table know how to bid small? No? Didn't think so! These folks were swinging for the fences all day long!
 >
-> Why bid small, when you can bid everything?
+> Guess how many times somebody went for the full fifty-six. {fiftySixes}!
 >
-> The maximum bid was called {fiftySixes} times. Yes, you heard that right!
+> That's nuts! That is absolutely nuts! It's all or nothing, every single time, and nobody even blinked.
 >
-> Leading the charge, with the most successful fifty-sixes, was {fiftySixKing}.
+> The big hitter, with the most fifty-sixes in the bag... {fiftySixKing}!
 >
-> Every one of those hands was all or nothing. Glory for some, and heartbreak for others.
+> Some of those were beautiful. And some of them, oh, they hurt. You hate to see it.
 >
-> And when the fever finally broke, the healthiest score at the table belonged to {winner}!
+> But when the smoke cleared, sitting on top of the pile... {winner}!
 >
-> Second place goes to {second}.
+> And in second... {second}!
 >
-> The recommended treatment is plenty of rest, a glass of water, and another game as soon as possible.
->
-> Something tells me nobody here wants to be cured!
+> Go big or go home, right? Well, nobody went home. They just kept going big! I'm exhausted, and I wasn't even playing.
 
-## 10. Fortune Favors the Bold
+## 10. Shooters Shoot
 
 **Used when:** The winner also bid the most often. **Clips:** `sum-bold-champion-*.mp3`
 
-> They say fortune favors the bold, and today we have the proof!
+> You know what they say. Shooters shoot! And we had one player today who just would not stop shooting.
 >
-> Nobody at this table bid more often than {winner}.
+> More bids than anybody else at the table... {winner}!
 >
-> While others waited for the perfect hand, our champion went out and made things happen.
+> Everybody else is sitting there, waiting for the perfect hand, and this one's like, nah, I'm good, let's go!
 >
-> It takes courage to bid like that. When you win, the points pour in. When you lose, everybody remembers.
+> Bids made by the champ? {winnerMade}!
 >
-> And the reward for all that courage was {winnerMade} successful bids.
+> And look, that takes guts. You miss a big one, and trust me, nobody lets you forget it. Didn't matter. Next hand, right back at it!
 >
-> It was enough to hold off a strong challenge from {second}.
+> They had to hold off a really good run from... {second}!
 >
-> And another one from {third}.
+> And from... {third}!
 >
-> Big heart, big bids, and now, the biggest score on the board.
->
-> The boldest player at the table is also the champion. Take a bow, {winner}!
+> But today, the biggest risk taker gets the biggest prize. I love it. That is how you win a card game. Take a lap... {winner}!
 
-## 11. The Quiet Champion
+## 11. Under the Radar
 
 **Used when:** The winner bid less often than the average player. **Clips:** `sum-quiet-champion-*.mp3`
 
-> Shhh. Listen carefully, because our champion did this quietly.
+> Okay, who had this one on their list? Be honest. Because our winner came in totally under the radar!
 >
-> The loudest voice in the bidding belonged to {topBidder}.
+> All the noise today was coming from... {topBidder}!
 >
-> But the loudest voice does not always win the game.
+> Bid after bid after bid. Everybody's watching that, and meanwhile, somebody else is just quietly stacking up points.
 >
-> Today's winner bid less often than most, picked the right moments, and was a wonderful partner to have.
+> Didn't bid a lot. Didn't say a lot. Just showed up, helped out the team, and picked the right spots. And boom, top of the board... {winner}!
 >
-> While everyone else was making noise, the points just kept adding up.
+> Where did that come from?
 >
-> And after {rounds} rounds, there was one very quiet player, sitting at the very top. {winner}!
+> And in second place... {second}!
 >
-> Second place goes to {second}.
->
-> So watch out for the calm ones, my friends. They smile, they nod, they sort their cards.
->
-> And then, they take the trophy home!
+> I'm telling you, folks, it's always the quiet ones. They're smiling, they're sorting their cards, they're asking if you want some tea. And then they beat you! Every time! So next game, keep an eye on that one.
 
-## 12. The Marathon
+## 12. Going the Distance
 
 **Used when:** 45 rounds or more. **Clips:** `sum-marathon-*.mp3`
 
-> Stretch your legs, everybody. You have just finished a marathon!
+> Is everybody still awake? Hello? Wow, what a long one! We are deep, deep into overtime here, folks!
 >
-> This epic lasted {rounds} rounds!
+> Rounds played? {rounds}!
 >
-> Snacks were eaten. Tea went cold. And somewhere along the way, everybody forgot what time it was.
+> My goodness! Bids made? {made}!
 >
-> There were {made} bids made, and {broken} bids broken.
+> Bids busted? {broken}!
 >
-> The lead changed {leadChanges} times.
+> The snacks are gone. The tea's cold. Somebody's leg is definitely asleep. And they just kept dealing!
 >
-> And still, they kept on dealing.
+> You can get lucky in a short game. But in one this long? No chance. You've got to earn it, and nobody earned it more than... {winner}!
 >
-> It takes skill to win a short game. To win one like this, you need patience, focus, and a very comfortable chair.
+> Going the distance for second... {second}!
 >
-> First across the finish line, and still smiling, is {winner}!
+> And hanging on for third... {third}!
 >
-> The silver medal goes to {second}.
->
-> And the bronze goes to {third}.
->
-> Now go home, get some sleep, and dream about trumps!
+> Everybody get up, stretch it out, drink some water. You left it all on the table today. Great stuff. Now go get some sleep!
 
-## 13. Short and Sweet
+## 13. Quick One
 
 **Used when:** 10 rounds or fewer. **Clips:** `sum-sprint-*.mp3`
 
-> Blink, and you missed it! This game was short, sharp, and very sweet.
+> Wait, that's it? It's over already? I just sat down! Wow, that was a quick one, folks.
 >
-> There was no time to warm up, and definitely no time to recover from a mistake.
+> No warm up, no feeling it out, just straight into it. And in a short game like this, you mess up one hand, and you are cooked.
 >
-> One good hand makes you a hero. One bad hand, and you are suddenly in charge of the snacks.
+> So who came out of the gate swinging? Your winner... {winner}!
 >
-> And the player who was ready from the very first deal was {winner}!
+> Boom! Just like that! In and out, thanks for coming!
 >
-> In second place, just warming up, was {second}.
+> In second, probably just getting loose... {second}!
 >
-> And third place goes to {third}.
+> And in third... {third}!
 >
-> It may have been a sprint, but a win is a win, and the scoreboard never forgets.
->
-> The cards are still warm. So, who wants a rematch?
+> Now, I know what everybody's thinking. That was too short, that doesn't count. Hey, a win's a win! It's on the board, and it's staying there. But if you don't like it, you know what to do. The cards are right there. So, are we doing this again, or what?
 
-## 14. So Close, Yet So Far
+## 14. So Close
 
 **Used when:** The halfway leader did not win. **Clips:** `sum-fallen-leader-*.mp3`
 
-> This is a story with two chapters.
+> Oh, this one's going to sting. This was a tale of two halves, folks, and boy, were they different!
 >
-> In chapter one, everything belonged to {halfLeader}.
+> First half? All about... {halfLeader}!
 >
-> Leading at halftime, playing with confidence, and maybe, just maybe, planning the victory speech.
+> Leading at the break, feeling good, probably already thinking about what to say in the group chat.
 >
-> But then came chapter two.
+> And then the second half happened. The cards went cold, everybody else woke up, and that lead? Gone!
 >
-> The cards turned, the bids got braver, and that lead began to melt away.
+> The new leader took over for good in round... {lastLeadRound}!
 >
-> By round {lastLeadRound}, there was a new name at the top, and it stayed there.
+> And never gave it back! Your winner... {winner}!
 >
-> The hero of chapter two, and the winner of this game, is {winner}!
+> What a turnaround! That's just how it goes sometimes. You're up, you're cruising, and then, bam, you're not.
 >
-> It is a cruel game sometimes. But every great story needs a twist.
->
-> And to our halftime leader, keep that victory speech somewhere safe. You may need it next time!
+> So to our halftime leader, hey, keep your head up. You were right there. And don't delete that group chat message just yet. Save it for next time!
 
-## 15. Eyes on the Climber
+## 15. On the Move
 
 **Used when:** Another player rose 3 places or more after halfway. **Clips:** `sum-climber-*.mp3`
 
-> Today, we have a winner, and we also have a climber!
+> We'll get to the winner in a sec, but first, can we talk about the second half that somebody just had?
 >
-> Let us start with the player who made the biggest jump in the second half.
+> Coming from way back and flying up the board... {climber}!
 >
-> Moving up {climb} places on the scoreboard, give it up for {climber}!
+> Places gained after halftime? {climb}!
 >
-> That is how you turn a bad day into a good story.
+> Are you serious? That's a heater! They were dead and buried at the half, and they just kept coming. I love to see that.
 >
-> But there was one spot that was already taken, and that was the very top.
+> But the top spot? Yeah, that one was taken. Your winner today... {winner}!
 >
-> After {rounds} rounds, nobody could move the champion. {winner}!
+> Rock solid. You come at the champ, you'd better bring it.
 >
-> Next on the podium came {second}.
+> And in second place... {second}!
 >
-> So whether you finished first, or you simply finished better than you started, you gave us something to cheer about.
->
-> Same table, same friends, next game. Who will be climbing then?
+> Man, good stuff all around the table today. Some folks won it, some folks climbed, and some folks, well, they brought really good snacks. Same time next game? I'll be here!
 
-## 16. Fight for Second
+## 16. Battle for Second
 
 **Used when:** Second and third are 25 points apart or fewer. **Clips:** `sum-podium-fight-*.mp3`
 
-> We will get to the winner in just a moment. But first, did you see that battle for second place?
+> Okay, okay, we've got a winner, but hold on. Did anybody see that fight for second place? That was wild!
 >
-> Only a handful of points separated these two.
+> Two players, a handful of points, and neither one's giving an inch. Just squeaking by, it's... {second}!
 >
-> Taking the silver, by a whisker, is {second}.
+> And oh, so close, in third... {third}!
 >
-> And so close, with the bronze, is {third}.
+> One hand! One hand goes the other way, and those two are flipped. That's going to bug somebody all the way home.
 >
-> One different card, and those two names could have been the other way around.
+> And meanwhile, up top, just chilling, enjoying the show... {winner}!
 >
-> Meanwhile, sitting above all that chaos, with the best view in the house, was the champion.
+> That's your champ, folks! Bids made around the table today? {made}!
 >
-> After {rounds} rounds, and {made} successful bids around the table, the crown belongs to {winner}!
->
-> Every point counts, my friends. In first place, in last place, and especially when your neighbor is catching up.
->
-> What a podium!
+> And every single one of them mattered. See, that's the thing about this game. You think a couple of points is no big deal, and then it is. It's always a big deal! What a battle!
 
-## 17. Breaking News
+## 17. Highlight Reel
 
-**Used when:** Any game. **Clips:** `sum-evening-news-*.mp3`
+**Used when:** Any game. **Clips:** `sum-highlight-reel-*.mp3`
 
-> We interrupt this card game to bring you some breaking news!
+> All right, welcome back, everybody! If you're just joining us, oh, you missed a good one. Let's get you caught up.
 >
-> Reports are coming in that a new champion has been crowned at the Super Trump table.
+> Coming out on top today... {winner}!
 >
-> Our sources confirm that the winner is {winner}!
+> Let's go! Great cards, great timing, and yeah, maybe a little bit of luck. We'll take it!
 >
-> Witnesses describe {rounds} rounds of intense bidding, suspicious eyebrows, and several very dramatic sighs.
+> Rounds played? {rounds}!
 >
-> Officials counted {made} bids made, and {broken} bids broken.
+> Bids made? {made}!
 >
-> Second place was claimed by {second}.
+> Second place goes to... {second}!
 >
-> And third place went to {third}.
+> And in third... {third}!
 >
-> When asked for a comment, the other players said that the cards were definitely not shuffled properly.
+> We had good calls. We had bad calls. We had somebody asking, wait, what's trump again? Every game, folks. Every single game!
 >
-> The investigation continues. The rematch is expected very soon. And now, back to your regular snacks!
+> And I'm hearing the losing side wants a recount, a reshuffle, and a rematch. Well, two out of three's not happening. But the rematch? Oh, we can do that!
 
-## 18. The Royal Court
+## 18. Post-Game Show
 
-**Used when:** Any game. **Clips:** `sum-royal-court-*.mp3`
+**Used when:** Any game. **Clips:** `sum-post-game-*.mp3`
 
-> Hear ye, hear ye! Let the royal court of Super Trump come to order!
+> And that's the game! That's the game, folks! Put the cards down, it's all over!
 >
-> The kings have rested, the queens have spoken, and the jacks, as always, caused most of the trouble.
+> Let's hear it for your winner... {winner}!
 >
-> For {rounds} rounds, brave players came forward to claim the throne.
+> Yes! What a day! You can wipe that grin off your face now. Actually, you know what? Don't. Enjoy it!
 >
-> Many bids were made, a few hearts were broken, and at least one partner was given a very stern look.
+> Coming in second... {second}!
 >
-> But there can only be one ruler of this table.
+> And in the third spot... {third}!
 >
-> All rise, for the new champion, {winner}!
+> Nice work up there! Everybody else, hey, it happens. Blame the cards. Blame your partner. Blame whoever was shuffling. That's what I'd do!
 >
-> Standing at the right hand of the throne is {second}.
+> We had some laughs, we had some arguments, and I think somebody still owes somebody a trick. But that's why we play, right?
 >
-> And guarding the castle gate is {third}.
->
-> Long may this reign continue. Or at least, until somebody deals the next hand!
+> So grab a drink, grab a snack, and get back here. Because I don't know about you, but I've got time for one more!
 
-## 19. Two Crowns
+## 19. Dead Heat
 
 **Used when:** First place is tied. **Clips:** `sum-joint-champions-*.mp3`
 
-> Stop the count! No, really, count it again, because we have a tie at the top!
+> Hold on, hold on, hold on. Is that right? Can somebody double check that? It's a tie! We have got a tie at the top!
 >
-> After {rounds} rounds, the scoreboard simply refused to choose a winner.
+> Rounds played? {rounds}!
 >
-> Same score. Same glory. And absolutely nobody willing to share the trophy.
+> All those hands, all those points, and we still don't have one winner. You can't make this stuff up!
 >
-> Sharing the crown today, we have {winner}!
+> So up top, you've got... {winner}!
 >
-> And right alongside, with exactly the same score, {coWinner}!
+> And with the exact same score... {coWinner}!
 >
-> You can check the maths, you can argue about round one, and you can blame the person who dealt the cards.
+> Wow! What are the odds? Go ahead, check the math. Check it twice. Everybody's going to be thinking about that one bid they should've made.
 >
-> It will not change a thing. This game belongs to more than one champion.
+> So what do we do now? Flip a coin? Arm wrestle? Nah. Come on, you know what we've got to do.
 >
-> There is only one fair way to settle this, and everybody at the table knows what it is.
->
-> Shuffle the deck, deal the cards, and let us go again!
+> Shuffle them up, deal them out, and let's settle this thing. One more game! Let's go!
 
 ## Stand-ins for players without a recording
 
 | File | Line |
 |---|---|
-| `role-winner.mp3` | our champion |
-| `role-second.mp3` | the runner up |
-| `role-third.mp3` | the third place finisher |
-| `role-player.mp3` | one fearless player |
+| `role-winner.mp3` | our champ |
+| `role-second.mp3` | the runner-up |
+| `role-third.mp3` | our number three |
+| `role-player.mp3` | one very brave player |
 
 ## Numbers
 
@@ -459,199 +421,150 @@ script's clips by listing their names after the command in step 3.
 
 | File | Line |
 |---|---|
-| `sum-photo-finish-1.mp3` | Hold your breath, everyone, because this one went right down to the wire! |
-| `sum-photo-finish-2.mp3` | After |
-| `sum-photo-finish-3.mp3` | rounds of bidding, bluffing, and second guessing, almost nothing separated the top two players. |
-| `sum-photo-finish-4.mp3` | On one side of the scoreboard stood |
-| `sum-photo-finish-5.mp3` | Right behind, refusing to blink, was |
-| `sum-photo-finish-6.mp3` | The lead changed hands |
-| `sum-photo-finish-7.mp3` | times, and nobody could relax for a single card. |
-| `sum-photo-finish-8.mp3` | One more point here, one broken bid there, and we could be telling a very different story. |
-| `sum-photo-finish-9.mp3` | But the final score is in, and by the thinnest of margins, your champion is |
-| `sum-photo-finish-10.mp3` | And hold your head high, |
-| `sum-photo-finish-11.mp3` | Games like this are exactly why we shuffle the deck again. What a finish! |
-| `sum-landslide-1.mp3` | Ladies and gentlemen, that was not a card game. That was a statement! |
-| `sum-landslide-2.mp3` | When the dust settled after |
-| `sum-landslide-3.mp3` | rounds, one name towered over the entire scoreboard: |
-| `sum-landslide-4.mp3` | Everybody else was playing for second place, and that honor goes to |
-| `sum-landslide-5.mp3` | Completing the podium, with plenty to be proud of, is |
-| `sum-landslide-6.mp3` | The table made |
-| `sum-landslide-7.mp3` | bids along the way, but nobody could close that gap. |
-| `sum-landslide-8.mp3` | They tried big bids. They tried brave partners. They probably tried lucky chairs. |
-| `sum-landslide-9.mp3` | None of it worked, because some days the cards simply choose their favorite. |
-| `sum-landslide-10.mp3` | So take a bow, enjoy the bragging rights, and remember that everyone is coming for you next time. |
-| `sum-landslide-11.mp3` | A runaway victory for |
-| `sum-comeback-1.mp3` | If you stopped watching at halftime, you missed the whole story! |
-| `sum-comeback-2.mp3` | At the midway point, all eyes were on the leader, |
-| `sum-comeback-3.mp3` | Our eventual winner was way down the scoreboard, and almost nobody was paying attention. |
-| `sum-comeback-4.mp3` | Big mistake! |
-| `sum-comeback-5.mp3` | Hand by hand, point by point, the climb began. |
-| `sum-comeback-6.mp3` | And in round |
-| `sum-comeback-7.mp3` | the comeback was complete, with a lead that would never be given back. |
-| `sum-comeback-8.mp3` | From the middle of the pack to the very top of the table, your champion is |
-| `sum-comeback-9.mp3` | Finishing in second place, and probably still wondering what happened, is |
-| `sum-comeback-10.mp3` | So here is the lesson for today, card players. Never, ever count anyone out until the last card falls. |
-| `sum-front-runner-1.mp3` | Some players chase the lead. Today, one player simply owned it. |
-| `sum-front-runner-2.mp3` | The decisive move came early, in round |
-| `sum-front-runner-3.mp3` | That is when |
-| `sum-front-runner-4.mp3` | went to the front, and never looked back! |
-| `sum-front-runner-5.mp3` | For the rest of the game, the whole table took turns trying to catch up. |
-| `sum-front-runner-6.mp3` | The closest challenger was |
-| `sum-front-runner-7.mp3` | And also in the hunt was |
-| `sum-front-runner-8.mp3` | But staying in front is harder than getting there. Every opponent is watching you, and every bid is a chance to slip. |
-| `sum-front-runner-9.mp3` | There was no slip today. Just calm, steady, confident card playing, all the way to the end. |
-| `sum-front-runner-10.mp3` | rounds, the front runner became the champion. Congratulations, |
-| `sum-seesaw-1.mp3` | Buckle up, because this game was a roller coaster! |
-| `sum-seesaw-2.mp3` | The lead changed hands an incredible |
-| `sum-seesaw-3.mp3` | times! |
-| `sum-seesaw-4.mp3` | Just when somebody got comfortable at the top, somebody else came along and took the seat. |
-| `sum-seesaw-5.mp3` | Halfway through, it was |
-| `sum-seesaw-6.mp3` | in front. |
-| `sum-seesaw-7.mp3` | But a halfway lead has never won anyone a trophy. |
-| `sum-seesaw-8.mp3` | The final twist came in round |
-| `sum-seesaw-9.mp3` | and this time, the lead was there to stay. |
-| `sum-seesaw-10.mp3` | rounds of pure drama, the last player standing on top is |
-| `sum-seesaw-11.mp3` | Just behind, after a tremendous battle, came |
-| `sum-seesaw-12.mp3` | If your heart is still racing, you are not alone. Somebody pour the tea, and let us all calm down! |
-| `sum-late-steal-1.mp3` | Check your pockets, everyone, because there has been a robbery at the card table! |
-| `sum-late-steal-2.mp3` | For most of this game, the trophy seemed to be heading somewhere else. |
-| `sum-late-steal-3.mp3` | There were |
-| `sum-late-steal-4.mp3` | rounds played today, and the one that mattered most came very late. |
-| `sum-late-steal-5.mp3` | It was round |
-| `sum-late-steal-6.mp3` | That is when the lead was stolen, and it was never returned. |
-| `sum-late-steal-7.mp3` | The one who got away with it? None other than |
-| `sum-late-steal-8.mp3` | Left looking for clues in second place is |
-| `sum-late-steal-9.mp3` | And a witness to the whole thing, in third, is |
-| `sum-late-steal-10.mp3` | Perfect timing, nerves of steel, and a finish nobody saw coming. Case closed! |
-| `sum-bid-masters-1.mp3` | At this table, when somebody made a promise, they kept it! |
-| `sum-bid-masters-2.mp3` | Out of |
-| `sum-bid-masters-3.mp3` | rounds, an impressive |
-| `sum-bid-masters-4.mp3` | bids were made. |
-| `sum-bid-masters-5.mp3` | That is not luck. That is good judgment, good partners, and a very good memory for cards. |
-| `sum-bid-masters-6.mp3` | The busiest bidder of them all was |
-| `sum-bid-masters-7.mp3` | who just could not stay quiet. |
-| `sum-bid-masters-8.mp3` | But in a game full of accurate bidding, somebody still has to be the best. |
-| `sum-bid-masters-9.mp3` | And today, the best of the best was |
-| `sum-bid-masters-10.mp3` | Following close enough to applaud, in second place, was |
-| `sum-bid-masters-11.mp3` | To the defenders, we feel your pain. You will get your revenge. |
-| `sum-bid-masters-12.mp3` | For now, let us celebrate a table of players who said it, meant it, and did it! |
-| `sum-broken-bids-1.mp3` | Bidders, beware! The defenders came to play today. |
-| `sum-broken-bids-2.mp3` | A painful |
-| `sum-broken-bids-3.mp3` | bids were broken in this game. |
-| `sum-broken-bids-4.mp3` | You could almost hear the hearts cracking around the table. |
-| `sum-broken-bids-5.mp3` | Confident smiles turned into long silences, and partners suddenly became very interested in the ceiling. |
-| `sum-broken-bids-6.mp3` | But in the middle of all that wreckage, one player found a way to survive, and to thrive. |
-| `sum-broken-bids-7.mp3` | Your winner is |
-| `sum-broken-bids-8.mp3` | Also escaping the storm, in second place, is |
-| `sum-broken-bids-9.mp3` | And holding on for third, |
-| `sum-broken-bids-10.mp3` | So the next time you feel like raising that bid, take a deep breath, look around the table, and remember this game! |
-| `sum-fifty-six-fever-1.mp3` | Doctor, we have an emergency! This table has caught fifty-six fever! |
-| `sum-fifty-six-fever-2.mp3` | Why bid small, when you can bid everything? |
-| `sum-fifty-six-fever-3.mp3` | The maximum bid was called |
-| `sum-fifty-six-fever-4.mp3` | times. Yes, you heard that right! |
-| `sum-fifty-six-fever-5.mp3` | Leading the charge, with the most successful fifty-sixes, was |
-| `sum-fifty-six-fever-6.mp3` | Every one of those hands was all or nothing. Glory for some, and heartbreak for others. |
-| `sum-fifty-six-fever-7.mp3` | And when the fever finally broke, the healthiest score at the table belonged to |
-| `sum-fifty-six-fever-8.mp3` | Second place goes to |
-| `sum-fifty-six-fever-9.mp3` | The recommended treatment is plenty of rest, a glass of water, and another game as soon as possible. |
-| `sum-fifty-six-fever-10.mp3` | Something tells me nobody here wants to be cured! |
-| `sum-bold-champion-1.mp3` | They say fortune favors the bold, and today we have the proof! |
-| `sum-bold-champion-2.mp3` | Nobody at this table bid more often than |
-| `sum-bold-champion-3.mp3` | While others waited for the perfect hand, our champion went out and made things happen. |
-| `sum-bold-champion-4.mp3` | It takes courage to bid like that. When you win, the points pour in. When you lose, everybody remembers. |
-| `sum-bold-champion-5.mp3` | And the reward for all that courage was |
-| `sum-bold-champion-6.mp3` | successful bids. |
-| `sum-bold-champion-7.mp3` | It was enough to hold off a strong challenge from |
-| `sum-bold-champion-8.mp3` | And another one from |
-| `sum-bold-champion-9.mp3` | Big heart, big bids, and now, the biggest score on the board. |
-| `sum-bold-champion-10.mp3` | The boldest player at the table is also the champion. Take a bow, |
-| `sum-quiet-champion-1.mp3` | Shhh. Listen carefully, because our champion did this quietly. |
-| `sum-quiet-champion-2.mp3` | The loudest voice in the bidding belonged to |
-| `sum-quiet-champion-3.mp3` | But the loudest voice does not always win the game. |
-| `sum-quiet-champion-4.mp3` | Today's winner bid less often than most, picked the right moments, and was a wonderful partner to have. |
-| `sum-quiet-champion-5.mp3` | While everyone else was making noise, the points just kept adding up. |
-| `sum-quiet-champion-6.mp3` | And after |
-| `sum-quiet-champion-7.mp3` | rounds, there was one very quiet player, sitting at the very top. |
-| `sum-quiet-champion-8.mp3` | So watch out for the calm ones, my friends. They smile, they nod, they sort their cards. |
-| `sum-quiet-champion-9.mp3` | And then, they take the trophy home! |
-| `sum-marathon-1.mp3` | Stretch your legs, everybody. You have just finished a marathon! |
-| `sum-marathon-2.mp3` | This epic lasted |
-| `sum-marathon-3.mp3` | rounds! |
-| `sum-marathon-4.mp3` | Snacks were eaten. Tea went cold. And somewhere along the way, everybody forgot what time it was. |
-| `sum-marathon-5.mp3` | bids made, and |
-| `sum-marathon-6.mp3` | bids broken. |
-| `sum-marathon-7.mp3` | The lead changed |
-| `sum-marathon-8.mp3` | times. |
-| `sum-marathon-9.mp3` | And still, they kept on dealing. |
-| `sum-marathon-10.mp3` | It takes skill to win a short game. To win one like this, you need patience, focus, and a very comfortable chair. |
-| `sum-marathon-11.mp3` | First across the finish line, and still smiling, is |
-| `sum-marathon-12.mp3` | The silver medal goes to |
-| `sum-marathon-13.mp3` | And the bronze goes to |
-| `sum-marathon-14.mp3` | Now go home, get some sleep, and dream about trumps! |
-| `sum-sprint-1.mp3` | Blink, and you missed it! This game was short, sharp, and very sweet. |
-| `sum-sprint-2.mp3` | There was no time to warm up, and definitely no time to recover from a mistake. |
-| `sum-sprint-3.mp3` | One good hand makes you a hero. One bad hand, and you are suddenly in charge of the snacks. |
-| `sum-sprint-4.mp3` | And the player who was ready from the very first deal was |
-| `sum-sprint-5.mp3` | In second place, just warming up, was |
-| `sum-sprint-6.mp3` | And third place goes to |
-| `sum-sprint-7.mp3` | It may have been a sprint, but a win is a win, and the scoreboard never forgets. |
-| `sum-sprint-8.mp3` | The cards are still warm. So, who wants a rematch? |
-| `sum-fallen-leader-1.mp3` | This is a story with two chapters. |
-| `sum-fallen-leader-2.mp3` | In chapter one, everything belonged to |
-| `sum-fallen-leader-3.mp3` | Leading at halftime, playing with confidence, and maybe, just maybe, planning the victory speech. |
-| `sum-fallen-leader-4.mp3` | But then came chapter two. |
-| `sum-fallen-leader-5.mp3` | The cards turned, the bids got braver, and that lead began to melt away. |
-| `sum-fallen-leader-6.mp3` | By round |
-| `sum-fallen-leader-7.mp3` | there was a new name at the top, and it stayed there. |
-| `sum-fallen-leader-8.mp3` | The hero of chapter two, and the winner of this game, is |
-| `sum-fallen-leader-9.mp3` | It is a cruel game sometimes. But every great story needs a twist. |
-| `sum-fallen-leader-10.mp3` | And to our halftime leader, keep that victory speech somewhere safe. You may need it next time! |
-| `sum-climber-1.mp3` | Today, we have a winner, and we also have a climber! |
-| `sum-climber-2.mp3` | Let us start with the player who made the biggest jump in the second half. |
-| `sum-climber-3.mp3` | Moving up |
-| `sum-climber-4.mp3` | places on the scoreboard, give it up for |
-| `sum-climber-5.mp3` | That is how you turn a bad day into a good story. |
-| `sum-climber-6.mp3` | But there was one spot that was already taken, and that was the very top. |
-| `sum-climber-7.mp3` | rounds, nobody could move the champion. |
-| `sum-climber-8.mp3` | Next on the podium came |
-| `sum-climber-9.mp3` | So whether you finished first, or you simply finished better than you started, you gave us something to cheer about. |
-| `sum-climber-10.mp3` | Same table, same friends, next game. Who will be climbing then? |
-| `sum-podium-fight-1.mp3` | We will get to the winner in just a moment. But first, did you see that battle for second place? |
-| `sum-podium-fight-2.mp3` | Only a handful of points separated these two. |
-| `sum-podium-fight-3.mp3` | Taking the silver, by a whisker, is |
-| `sum-podium-fight-4.mp3` | And so close, with the bronze, is |
-| `sum-podium-fight-5.mp3` | One different card, and those two names could have been the other way around. |
-| `sum-podium-fight-6.mp3` | Meanwhile, sitting above all that chaos, with the best view in the house, was the champion. |
-| `sum-podium-fight-7.mp3` | rounds, and |
-| `sum-podium-fight-8.mp3` | successful bids around the table, the crown belongs to |
-| `sum-podium-fight-9.mp3` | Every point counts, my friends. In first place, in last place, and especially when your neighbor is catching up. |
-| `sum-podium-fight-10.mp3` | What a podium! |
-| `sum-evening-news-1.mp3` | We interrupt this card game to bring you some breaking news! |
-| `sum-evening-news-2.mp3` | Reports are coming in that a new champion has been crowned at the Super Trump table. |
-| `sum-evening-news-3.mp3` | Our sources confirm that the winner is |
-| `sum-evening-news-4.mp3` | Witnesses describe |
-| `sum-evening-news-5.mp3` | rounds of intense bidding, suspicious eyebrows, and several very dramatic sighs. |
-| `sum-evening-news-6.mp3` | Officials counted |
-| `sum-evening-news-7.mp3` | Second place was claimed by |
-| `sum-evening-news-8.mp3` | And third place went to |
-| `sum-evening-news-9.mp3` | When asked for a comment, the other players said that the cards were definitely not shuffled properly. |
-| `sum-evening-news-10.mp3` | The investigation continues. The rematch is expected very soon. And now, back to your regular snacks! |
-| `sum-royal-court-1.mp3` | Hear ye, hear ye! Let the royal court of Super Trump come to order! |
-| `sum-royal-court-2.mp3` | The kings have rested, the queens have spoken, and the jacks, as always, caused most of the trouble. |
-| `sum-royal-court-3.mp3` | For |
-| `sum-royal-court-4.mp3` | rounds, brave players came forward to claim the throne. |
-| `sum-royal-court-5.mp3` | Many bids were made, a few hearts were broken, and at least one partner was given a very stern look. |
-| `sum-royal-court-6.mp3` | But there can only be one ruler of this table. |
-| `sum-royal-court-7.mp3` | All rise, for the new champion, |
-| `sum-royal-court-8.mp3` | Standing at the right hand of the throne is |
-| `sum-royal-court-9.mp3` | And guarding the castle gate is |
-| `sum-royal-court-10.mp3` | Long may this reign continue. Or at least, until somebody deals the next hand! |
-| `sum-joint-champions-1.mp3` | Stop the count! No, really, count it again, because we have a tie at the top! |
-| `sum-joint-champions-2.mp3` | rounds, the scoreboard simply refused to choose a winner. |
-| `sum-joint-champions-3.mp3` | Same score. Same glory. And absolutely nobody willing to share the trophy. |
-| `sum-joint-champions-4.mp3` | Sharing the crown today, we have |
-| `sum-joint-champions-5.mp3` | And right alongside, with exactly the same score, |
-| `sum-joint-champions-6.mp3` | You can check the maths, you can argue about round one, and you can blame the person who dealt the cards. |
-| `sum-joint-champions-7.mp3` | It will not change a thing. This game belongs to more than one champion. |
-| `sum-joint-champions-8.mp3` | There is only one fair way to settle this, and everybody at the table knows what it is. |
-| `sum-joint-champions-9.mp3` | Shuffle the deck, deal the cards, and let us go again! |
+| `sum-photo-finish-1.mp3` | Oh man, are you kidding me? What a finish! I still can't sit down. This one was tight, folks. Like, crazy tight. |
+| `sum-photo-finish-2.mp3` | Rounds played? |
+| `sum-photo-finish-3.mp3` | And after all that, there's basically nothing between the top two. In one corner, you've got... |
+| `sum-photo-finish-4.mp3` | And right there, not backing off one bit... |
+| `sum-photo-finish-5.mp3` | Lead changes? |
+| `sum-photo-finish-6.mp3` | You could not look away. One more made bid, one lousy card, and we're talking about a totally different winner right now. |
+| `sum-photo-finish-7.mp3` | But hey, somebody had to take it. And by a hair, by a whisker, it goes to... |
+| `sum-photo-finish-8.mp3` | Tough break for second place, but come on, that was awesome to watch. You know what? Run it back. Seriously, somebody deal the cards, let's go again! |
+| `sum-landslide-1.mp3` | Whoa, whoa, whoa. Somebody check the scoreboard, because that was a blowout! That wasn't even close, folks. |
+| `sum-landslide-2.mp3` | Running away with it, all by themselves out there... |
+| `sum-landslide-3.mp3` | I mean, what do you even do about that? They tried big bids. They tried switching partners. I'm pretty sure somebody tried switching chairs. Nothing worked! |
+| `sum-landslide-4.mp3` | Best of the rest today... |
+| `sum-landslide-5.mp3` | And grabbing that third spot... |
+| `sum-landslide-6.mp3` | Nice effort, but let's be honest, everybody else was playing for second. Some days you're just on fire, and every card you touch turns into points. |
+| `sum-landslide-7.mp3` | So go ahead, talk some trash, you've earned it. But heads up, because next game, everybody at this table is coming for you. |
+| `sum-landslide-8.mp3` | What a performance from... |
+| `sum-comeback-1.mp3` | Okay, if you left at halftime, I feel bad for you, because you missed the whole thing! What a comeback! |
+| `sum-comeback-2.mp3` | So let's rewind. Halfway through, the player out in front was... |
+| `sum-comeback-3.mp3` | And our winner? Not even in the top three. Nobody was talking about them. Nobody was worried. Big mistake! |
+| `sum-comeback-4.mp3` | Because then they got hot. A good hand here, a big bid there, and all of a sudden, it's a ball game! |
+| `sum-comeback-5.mp3` | They grabbed the lead for good in round... |
+| `sum-comeback-6.mp3` | And that was it. Lights out. Your comeback champ, ladies and gentlemen... |
+| `sum-comeback-7.mp3` | In second, probably still going, wait, what just happened... |
+| `sum-comeback-8.mp3` | That's why you play all the rounds, folks. You're never out of it. Never! Man, I love this game. |
+| `sum-front-runner-1.mp3` | You want to know how to win a card game? Get out in front, and just don't let go. That's what we saw today! |
+| `sum-front-runner-2.mp3` | The lead was locked up early, all the way back in round... |
+| `sum-front-runner-3.mp3` | And after that? Good luck catching... |
+| `sum-front-runner-4.mp3` | Everybody took a shot at it. Big bids, sneaky bids, you name it. And every single time, the leader had an answer. |
+| `sum-front-runner-5.mp3` | The closest anybody got was... |
+| `sum-front-runner-6.mp3` | And hanging in there for third... |
+| `sum-front-runner-7.mp3` | Look, playing from ahead is not easy. You've got the whole table gunning for you, and one bad stretch, you're toast. But there was no bad stretch. Just solid cards, all game long. |
+| `sum-front-runner-8.mp3` | Pretty much start to finish, folks. That's how it's done. Give it up for... |
+| `sum-seesaw-1.mp3` | Oh boy, buckle up, because this one was all over the place! Back and forth, back and forth. I'm dizzy just looking at the scoreboard! |
+| `sum-seesaw-2.mp3` | You want to know how many times the lead changed? |
+| `sum-seesaw-3.mp3` | Unbelievable! Every time somebody got comfy up top, boom, here comes somebody else. |
+| `sum-seesaw-4.mp3` | At the half, it was... |
+| `sum-seesaw-5.mp3` | But come on, nobody hands out trophies at halftime. We still had a ton of cards to play. |
+| `sum-seesaw-6.mp3` | The last big swing came in round... |
+| `sum-seesaw-7.mp3` | And this time, it stuck! When the music stopped, the one still standing was... |
+| `sum-seesaw-8.mp3` | Right behind, after one heck of a fight... |
+| `sum-seesaw-9.mp3` | Whew! I need a snack, I need some water, and I need to see that again. What a game! |
+| `sum-late-steal-1.mp3` | Oh, no way. No way! Did you see that? They stole it! They stole it right at the end! |
+| `sum-late-steal-2.mp3` | For most of this game, our winner was just hanging around, hanging around, waiting for a shot. |
+| `sum-late-steal-3.mp3` | Total rounds today? |
+| `sum-late-steal-4.mp3` | And when did the lead finally flip for good? Round... |
+| `sum-late-steal-5.mp3` | Talk about clutch! That's ice in your veins right there. The one who pulled it off... |
+| `sum-late-steal-6.mp3` | And man, you've got to feel for second place... |
+| `sum-late-steal-7.mp3` | Rounding out the top three... |
+| `sum-late-steal-8.mp3` | That's a heartbreaker for some folks, and a story somebody's going to be telling for a long, long time. You know they're not going to shut up about it. And honestly? I wouldn't either! |
+| `sum-bid-masters-1.mp3` | All right, these folks can play! I'm telling you, if somebody called a bid today, you could pretty much put it in the bank. |
+| `sum-bid-masters-2.mp3` | Total rounds? |
+| `sum-bid-masters-3.mp3` | And bids made? |
+| `sum-bid-masters-4.mp3` | That is some seriously good card playing. Great calls, great partners, and nobody falling asleep at the wheel. |
+| `sum-bid-masters-5.mp3` | The one who just could not stop bidding... |
+| `sum-bid-masters-6.mp3` | Hey, you miss every shot you don't take, right? |
+| `sum-bid-masters-7.mp3` | But when you add it all up, top of the board, it's... |
+| `sum-bid-masters-8.mp3` | And not far off the pace... |
+| `sum-bid-masters-9.mp3` | Now, if you were on defense today, yeah, rough day at the office. Shake it off. You'll get them next time. But for the bidders? Oh, that was a clinic! |
+| `sum-broken-bids-1.mp3` | Defense! Defense! Oh, I love it! If you came here to make easy bids today, sorry, wrong table! |
+| `sum-broken-bids-2.mp3` | You want to know how many bids got shut down? |
+| `sum-broken-bids-3.mp3` | Ouch! I mean, you could see it on their faces. Big smile, big bid, and then, uh oh. Here comes the defense! |
+| `sum-broken-bids-4.mp3` | And partners were just staring at the ceiling, like, hey, don't look at me. |
+| `sum-broken-bids-5.mp3` | So who made it out of there in one piece? Your winner... |
+| `sum-broken-bids-6.mp3` | Also hanging tough, in second... |
+| `sum-broken-bids-7.mp3` | And in third... |
+| `sum-broken-bids-8.mp3` | That was a grind, folks. Nothing came easy out there. So next time you get that itch to bump up the bid? Maybe, just maybe, take a breath and count your cards first! |
+| `sum-fifty-six-fever-1.mp3` | Okay, does anybody at this table know how to bid small? No? Didn't think so! These folks were swinging for the fences all day long! |
+| `sum-fifty-six-fever-2.mp3` | Guess how many times somebody went for the full fifty-six. |
+| `sum-fifty-six-fever-3.mp3` | That's nuts! That is absolutely nuts! It's all or nothing, every single time, and nobody even blinked. |
+| `sum-fifty-six-fever-4.mp3` | The big hitter, with the most fifty-sixes in the bag... |
+| `sum-fifty-six-fever-5.mp3` | Some of those were beautiful. And some of them, oh, they hurt. You hate to see it. |
+| `sum-fifty-six-fever-6.mp3` | But when the smoke cleared, sitting on top of the pile... |
+| `sum-fifty-six-fever-7.mp3` | And in second... |
+| `sum-fifty-six-fever-8.mp3` | Go big or go home, right? Well, nobody went home. They just kept going big! I'm exhausted, and I wasn't even playing. |
+| `sum-bold-champion-1.mp3` | You know what they say. Shooters shoot! And we had one player today who just would not stop shooting. |
+| `sum-bold-champion-2.mp3` | More bids than anybody else at the table... |
+| `sum-bold-champion-3.mp3` | Everybody else is sitting there, waiting for the perfect hand, and this one's like, nah, I'm good, let's go! |
+| `sum-bold-champion-4.mp3` | Bids made by the champ? |
+| `sum-bold-champion-5.mp3` | And look, that takes guts. You miss a big one, and trust me, nobody lets you forget it. Didn't matter. Next hand, right back at it! |
+| `sum-bold-champion-6.mp3` | They had to hold off a really good run from... |
+| `sum-bold-champion-7.mp3` | And from... |
+| `sum-bold-champion-8.mp3` | But today, the biggest risk taker gets the biggest prize. I love it. That is how you win a card game. Take a lap... |
+| `sum-quiet-champion-1.mp3` | Okay, who had this one on their list? Be honest. Because our winner came in totally under the radar! |
+| `sum-quiet-champion-2.mp3` | All the noise today was coming from... |
+| `sum-quiet-champion-3.mp3` | Bid after bid after bid. Everybody's watching that, and meanwhile, somebody else is just quietly stacking up points. |
+| `sum-quiet-champion-4.mp3` | Didn't bid a lot. Didn't say a lot. Just showed up, helped out the team, and picked the right spots. And boom, top of the board... |
+| `sum-quiet-champion-5.mp3` | Where did that come from? |
+| `sum-quiet-champion-6.mp3` | And in second place... |
+| `sum-quiet-champion-7.mp3` | I'm telling you, folks, it's always the quiet ones. They're smiling, they're sorting their cards, they're asking if you want some tea. And then they beat you! Every time! So next game, keep an eye on that one. |
+| `sum-marathon-1.mp3` | Is everybody still awake? Hello? Wow, what a long one! We are deep, deep into overtime here, folks! |
+| `sum-marathon-2.mp3` | My goodness! Bids made? |
+| `sum-marathon-3.mp3` | Bids busted? |
+| `sum-marathon-4.mp3` | The snacks are gone. The tea's cold. Somebody's leg is definitely asleep. And they just kept dealing! |
+| `sum-marathon-5.mp3` | You can get lucky in a short game. But in one this long? No chance. You've got to earn it, and nobody earned it more than... |
+| `sum-marathon-6.mp3` | Going the distance for second... |
+| `sum-marathon-7.mp3` | And hanging on for third... |
+| `sum-marathon-8.mp3` | Everybody get up, stretch it out, drink some water. You left it all on the table today. Great stuff. Now go get some sleep! |
+| `sum-sprint-1.mp3` | Wait, that's it? It's over already? I just sat down! Wow, that was a quick one, folks. |
+| `sum-sprint-2.mp3` | No warm up, no feeling it out, just straight into it. And in a short game like this, you mess up one hand, and you are cooked. |
+| `sum-sprint-3.mp3` | So who came out of the gate swinging? Your winner... |
+| `sum-sprint-4.mp3` | Boom! Just like that! In and out, thanks for coming! |
+| `sum-sprint-5.mp3` | In second, probably just getting loose... |
+| `sum-sprint-6.mp3` | Now, I know what everybody's thinking. That was too short, that doesn't count. Hey, a win's a win! It's on the board, and it's staying there. But if you don't like it, you know what to do. The cards are right there. So, are we doing this again, or what? |
+| `sum-fallen-leader-1.mp3` | Oh, this one's going to sting. This was a tale of two halves, folks, and boy, were they different! |
+| `sum-fallen-leader-2.mp3` | First half? All about... |
+| `sum-fallen-leader-3.mp3` | Leading at the break, feeling good, probably already thinking about what to say in the group chat. |
+| `sum-fallen-leader-4.mp3` | And then the second half happened. The cards went cold, everybody else woke up, and that lead? Gone! |
+| `sum-fallen-leader-5.mp3` | The new leader took over for good in round... |
+| `sum-fallen-leader-6.mp3` | And never gave it back! Your winner... |
+| `sum-fallen-leader-7.mp3` | What a turnaround! That's just how it goes sometimes. You're up, you're cruising, and then, bam, you're not. |
+| `sum-fallen-leader-8.mp3` | So to our halftime leader, hey, keep your head up. You were right there. And don't delete that group chat message just yet. Save it for next time! |
+| `sum-climber-1.mp3` | We'll get to the winner in a sec, but first, can we talk about the second half that somebody just had? |
+| `sum-climber-2.mp3` | Coming from way back and flying up the board... |
+| `sum-climber-3.mp3` | Places gained after halftime? |
+| `sum-climber-4.mp3` | Are you serious? That's a heater! They were dead and buried at the half, and they just kept coming. I love to see that. |
+| `sum-climber-5.mp3` | But the top spot? Yeah, that one was taken. Your winner today... |
+| `sum-climber-6.mp3` | Rock solid. You come at the champ, you'd better bring it. |
+| `sum-climber-7.mp3` | Man, good stuff all around the table today. Some folks won it, some folks climbed, and some folks, well, they brought really good snacks. Same time next game? I'll be here! |
+| `sum-podium-fight-1.mp3` | Okay, okay, we've got a winner, but hold on. Did anybody see that fight for second place? That was wild! |
+| `sum-podium-fight-2.mp3` | Two players, a handful of points, and neither one's giving an inch. Just squeaking by, it's... |
+| `sum-podium-fight-3.mp3` | And oh, so close, in third... |
+| `sum-podium-fight-4.mp3` | One hand! One hand goes the other way, and those two are flipped. That's going to bug somebody all the way home. |
+| `sum-podium-fight-5.mp3` | And meanwhile, up top, just chilling, enjoying the show... |
+| `sum-podium-fight-6.mp3` | That's your champ, folks! Bids made around the table today? |
+| `sum-podium-fight-7.mp3` | And every single one of them mattered. See, that's the thing about this game. You think a couple of points is no big deal, and then it is. It's always a big deal! What a battle! |
+| `sum-highlight-reel-1.mp3` | All right, welcome back, everybody! If you're just joining us, oh, you missed a good one. Let's get you caught up. |
+| `sum-highlight-reel-2.mp3` | Coming out on top today... |
+| `sum-highlight-reel-3.mp3` | Let's go! Great cards, great timing, and yeah, maybe a little bit of luck. We'll take it! |
+| `sum-highlight-reel-4.mp3` | Bids made? |
+| `sum-highlight-reel-5.mp3` | Second place goes to... |
+| `sum-highlight-reel-6.mp3` | We had good calls. We had bad calls. We had somebody asking, wait, what's trump again? Every game, folks. Every single game! |
+| `sum-highlight-reel-7.mp3` | And I'm hearing the losing side wants a recount, a reshuffle, and a rematch. Well, two out of three's not happening. But the rematch? Oh, we can do that! |
+| `sum-post-game-1.mp3` | And that's the game! That's the game, folks! Put the cards down, it's all over! |
+| `sum-post-game-2.mp3` | Let's hear it for your winner... |
+| `sum-post-game-3.mp3` | Yes! What a day! You can wipe that grin off your face now. Actually, you know what? Don't. Enjoy it! |
+| `sum-post-game-4.mp3` | Coming in second... |
+| `sum-post-game-5.mp3` | And in the third spot... |
+| `sum-post-game-6.mp3` | Nice work up there! Everybody else, hey, it happens. Blame the cards. Blame your partner. Blame whoever was shuffling. That's what I'd do! |
+| `sum-post-game-7.mp3` | We had some laughs, we had some arguments, and I think somebody still owes somebody a trick. But that's why we play, right? |
+| `sum-post-game-8.mp3` | So grab a drink, grab a snack, and get back here. Because I don't know about you, but I've got time for one more! |
+| `sum-joint-champions-1.mp3` | Hold on, hold on, hold on. Is that right? Can somebody double check that? It's a tie! We have got a tie at the top! |
+| `sum-joint-champions-2.mp3` | All those hands, all those points, and we still don't have one winner. You can't make this stuff up! |
+| `sum-joint-champions-3.mp3` | So up top, you've got... |
+| `sum-joint-champions-4.mp3` | And with the exact same score... |
+| `sum-joint-champions-5.mp3` | Wow! What are the odds? Go ahead, check the math. Check it twice. Everybody's going to be thinking about that one bid they should've made. |
+| `sum-joint-champions-6.mp3` | So what do we do now? Flip a coin? Arm wrestle? Nah. Come on, you know what we've got to do. |
+| `sum-joint-champions-7.mp3` | Shuffle them up, deal them out, and let's settle this thing. One more game! Let's go! |

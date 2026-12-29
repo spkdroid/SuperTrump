@@ -9,18 +9,18 @@ export const PLAYER_NAMES = [
 ]
 
 export const PHRASES = {
-  'won-1':     'The bid is made! This round goes to',
-  'won-2':     'They called it, and they delivered! This round goes to',
-  'won-3':     'What a hand! This round belongs to',
-  'lost-1':    'The bid is broken! This round goes to',
-  'lost-2':    'Denied! The defense holds strong, and the round goes to',
-  'lost-3':    'No luck for the bidder! This round belongs to',
+  'won-1':     "Yes! They got it! That round goes to...",
+  'won-2':     "Called it, and nailed it! Nice work from...",
+  'won-3':     "Oh, what a hand! Give it up for...",
+  'lost-1':    "Ooh, not today! The bid's busted! That round goes to...",
+  'lost-2':    "Denied! Get that out of here! Big stop from...",
+  'lost-3':    "Oh no, they came up short! And who shut it down?",
   'and':       'and',
-  'outro-1':   'Congratulations!',
-  'outro-2':   'Well played!',
-  'outro-3':   'What a round!',
-  'team-won':  'The bid is made! The bidding team wins the round!',
-  'team-lost': 'The bid is broken! The defending team wins the round!',
+  'outro-1':   "Let's go!",
+  'outro-2':   "Nice job, guys!",
+  'outro-3':   "How about that!",
+  'team-won':  "Yes! They got it! The bidding team takes the round!",
+  'team-lost': "Ooh, not today! The bid's busted! The defense takes the round!",
 }
 
 export function nameClipId(name) {

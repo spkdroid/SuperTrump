@@ -11,10 +11,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PHRASES, PLAYER_NAMES, nameClipId } from '../frontend/src/utils/voice-lines.js'
-import { NARRATION, NUMBER_CLIPS, ROLE_CLIPS, SCRIPTS, splitLine } from '../frontend/src/utils/game-summary.js'
+import { NARRATION, NUMBER_CLIPS, ROLE_CLIPS } from '../frontend/src/utils/game-summary.js'
 
 const VOICE = 'TX3LPaxmHKxFdv7VOQHJ' // Liam: energetic, American English
-const MODEL = 'eleven_multilingual_v2'
+const MODEL = 'eleven_v3' // the expressive model; [tags] direct the delivery and are not spoken
 const OUT = fileURLToPath(new URL('../frontend/src/assets/voice/', import.meta.url))
 
 // Names spelled the way they should sound, because the voice misreads the real
@@ -31,27 +31,17 @@ const SAY_AS = {
   Malar: 'Mah-lar',
   Nagarajan: 'Naga-rah-jan',
   Nataraj: 'Nata-raaj',
-  Doss: 'Dahss',
+  Gururaj: 'Goo-roo-raahj',
   Iyenar: 'Iyyanaar',
 }
 
-// Text around each narration clip, so joined clips flow like one sentence
-const EXAMPLES = { rounds: 'forty', made: 'thirty', broken: 'fifteen', leadChanges: 'seven', fiftySixes: 'twenty', lastLeadRound: 'thirty', winnerMade: 'five', climb: 'four' }
-const around = new Map()
-for (const { lines } of SCRIPTS) {
-  const parts = lines.flatMap(splitLine).map(({ slot, text }) => text || EXAMPLES[slot] || 'Kumar')
-  parts.forEach((text, i) => {
-    if (!around.has(text)) around.set(text, { previous_text: parts.slice(Math.max(0, i - 3), i).join(' '), next_text: parts.slice(i + 1, i + 3).join(' ') })
-  })
-}
-
 const clips = new Map([
-  ...Object.entries(NARRATION).map(([id, text]) => [id, { text, context: around.get(text), tempo: 0.93 }]),
-  ...Object.entries(NUMBER_CLIPS).map(([id, text]) => [id, { text, context: { previous_text: 'After', next_text: 'rounds of play.' } }]),
-  ...Object.entries(ROLE_CLIPS).map(([id, text]) => [id, { text, context: { previous_text: 'This round goes to', next_text: 'Congratulations!' } }]),
-  ...Object.entries(PHRASES).map(([id, text]) => [id, { text }]),
-  ...PLAYER_NAMES.map((name) => [nameClipId(name), { text: SAY_AS[name] || name, isName: true }]),
+  ...[PHRASES, NARRATION, NUMBER_CLIPS, ROLE_CLIPS].flatMap(Object.entries),
+  ...PLAYER_NAMES.map((name) => [nameClipId(name), SAY_AS[name] || name]),
 ])
+// Short clips are called out like a name or a number on a scoreboard
+const TEMPO = 1.08 // summaries run slightly faster than recorded, to fit 45 seconds
+const isShort = (id) => /^(name|num|role)-/.test(id)
 
 const key = process.env.ELEVENLABS_API_KEY
 if (!key) { console.error('Set ELEVENLABS_API_KEY first.'); process.exit(1) }
@@ -66,13 +56,14 @@ const temp = mkdtempSync(join(tmpdir(), 'voice-'))
 const TRIM = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04'
 
 async function record(id) {
-  const { text, isName, context, tempo } = clips.get(id)
-  const body = { text, model_id: MODEL, voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.3 } }
-  // Surrounding text is not spoken; it gives short clips a natural tone.
-  if (context) for (const [k, v] of Object.entries(context)) if (v) body[k] = v
-  if (isName) Object.assign(body, { previous_text: 'This round goes to', next_text: 'Congratulations!' })
-  if (id === 'and') Object.assign(body, { text: 'and...', previous_text: 'This round goes to Kumar, Elango,', next_text: 'Vijayalingam.' })
-  if (isName || id === 'and') body.voice_settings.speed = 0.8 // short words are easy to miss at full speed
+  const text = clips.get(id)
+  const line = id === 'and' ? 'and...' : isShort(id) ? `${text}!` : text
+  const body = {
+    text: `[excited] ${line}`,
+    model_id: MODEL,
+    // Lower is livelier; short clips need to be steadier to stay clear
+    voice_settings: { stability: isShort(id) || id === 'and' ? 0.5 : 0 },
+  }
   const send = () => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_128`, {
     method: 'POST',
     headers: { 'xi-api-key': key, 'content-type': 'application/json' },
@@ -88,7 +79,7 @@ async function record(id) {
   const wav = join(temp, `${id}.wav`)
   writeFileSync(raw, Buffer.from(await res.arrayBuffer()))
   // Trim silence at both ends, then bring every clip to the same loudness
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `${TRIM},areverse,${TRIM},areverse${tempo ? `,atempo=${tempo}` : ''}`, '-ac', '1', wav])
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `${TRIM},areverse,${TRIM},areverse${id.startsWith('sum-') ? `,atempo=${TEMPO}` : ''}`, '-ac', '1', wav])
   const stats = spawnSync('ffmpeg', ['-i', wav, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' }).stderr
   const mean = Number(stats.match(/mean_volume: (-?[\d.]+)/)?.[1])
   if (!Number.isFinite(mean)) throw new Error(`${id}: the recording is empty`)

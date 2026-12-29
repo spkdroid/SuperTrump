@@ -3,7 +3,7 @@
 After each new round is saved, the app announces who won it. Player names and
 phrases are recorded as separate clips, and the app joins them during playback.
 
-- **Voice:** Liam (ElevenLabs), American English, energetic
+- **Voice:** Liam (ElevenLabs), American English, recorded with the expressive `eleven_v3` model as casual sports commentary
 - **Format:** MP3, mono, 48 kbps, with silence trimmed and volume matched
 - **Files:** `frontend/src/assets/voice/`
 - **Text used by the app:** `frontend/src/utils/voice-lines.js`
@@ -12,7 +12,7 @@ phrases are recorded as separate clips, and the app joins them during playback.
 
 **Opening line** + **winner names** (with "and" before the last one) + **closing line**
 
-> "The bid is made! This round goes to … Madhu R … Sunil … and … Doss … Congratulations!"
+> "Yes! They got it! That round goes to... Madhu R! Sunil! and Doss! Let's go!"
 
 If the bid is made, the bidder and partners are announced. If it is broken, the
 opposing team is announced. Opening and closing lines are picked at random.
@@ -21,26 +21,26 @@ opposing team is announced. Opening and closing lines are picked at random.
 
 | File | Line |
 |---|---|
-| `won-1.mp3` | The bid is made! This round goes to |
-| `won-2.mp3` | They called it, and they delivered! This round goes to |
-| `won-3.mp3` | What a hand! This round belongs to |
+| `won-1.mp3` | Yes! They got it! That round goes to... |
+| `won-2.mp3` | Called it, and nailed it! Nice work from... |
+| `won-3.mp3` | Oh, what a hand! Give it up for... |
 
 ## Opening lines: bid broken
 
 | File | Line |
 |---|---|
-| `lost-1.mp3` | The bid is broken! This round goes to |
-| `lost-2.mp3` | Denied! The defense holds strong, and the round goes to |
-| `lost-3.mp3` | No luck for the bidder! This round belongs to |
+| `lost-1.mp3` | Ooh, not today! The bid's busted! That round goes to... |
+| `lost-2.mp3` | Denied! Get that out of here! Big stop from... |
+| `lost-3.mp3` | Oh no, they came up short! And who shut it down? |
 
 ## Joining word and closing lines
 
 | File | Line |
 |---|---|
 | `and.mp3` | and |
-| `outro-1.mp3` | Congratulations! |
-| `outro-2.mp3` | Well played! |
-| `outro-3.mp3` | What a round! |
+| `outro-1.mp3` | Let's go! |
+| `outro-2.mp3` | Nice job, guys! |
+| `outro-3.mp3` | How about that! |
 
 ## Team lines
 
@@ -48,8 +48,8 @@ Used without names when any winner has no recording, such as a new player.
 
 | File | Line |
 |---|---|
-| `team-won.mp3` | The bid is made! The bidding team wins the round! |
-| `team-lost.mp3` | The bid is broken! The defending team wins the round! |
+| `team-won.mp3` | Yes! They got it! The bidding team takes the round! |
+| `team-lost.mp3` | Ooh, not today! The bid's busted! The defense takes the round! |
 
 ## Player names
 
