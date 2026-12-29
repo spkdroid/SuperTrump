@@ -221,36 +221,26 @@ npm run dev        # Vite dev server at http://localhost:5173
 
 ## Scoring Rules Implemented
 
-All rules are derived directly from [Rules.md](Rules.md).
+| Bid | Bidder wins | Bidder loses | Each partner wins | Each partner loses |
+|---|---:|---:|---:|---:|
+| Normal, 28–39 | +bid | −bid | +half bid | −half bid |
+| Honors, 40–55 | +bid | −2 × bid | +half bid | −half bid |
+| Opening 56 | +112 | −224 | +56 | −28 |
+| Upgraded to 56 | +84 | −168 | +28 | −28 |
 
-### Bid Types & Multipliers
+Round half bids down before applying the sign. Each partner receives the listed amount. Opponents score zero. **Last Round** doubles all scores. A changed bid below 56 on the Result step uses Honors scoring. For 56, choose **Initial bid** or **Mid-game upgrade**.
 
-| Bid Type | Condition | Multiplier | Win (Bidder) | Loss (Bidder) |
-|---|---|---|---|---|
-| **Normal** | 28 – 39 | 1× | `+(bid ÷ 2)` | `-(bid)` |
-| **Honors** | 40 – 55 | 2× | `+(bid)` | `-(bid × 2)` |
-| **Initial 56** | Bid of 56 from the start | 4× | `+112` | `-224` |
-| **Upgraded 56** | Changed to 56 mid-game | 3× | `+84` | `-168` |
+## Seating and play
 
-### Points Distribution
+Select players clockwise in **New Game** and use the arrows to set the seats. Seat 1 deals first. Dealing starts with the next seat and proceeds clockwise, six cards per player. Bidding starts with the same player. The dealer moves one seat clockwise per round.
 
-- **Bidder** receives 50 % of the total scoring pool.  
-- **Partners** share the remaining 50 % equally.  
-- **Opponents** score **0** points regardless of outcome.  
-- On a **loss**, everyone's score is doubled negative.
+Open **Deal & play order** in the game, live scores, round form or round history. For seats A, B, C, D, A deals round 1 to B, C, D, A. B normally leads. With an opening bid of 40 or more, the bidder leads, so a bid of 42 by D starts play in order D, A, B, C. Each trick winner leads the next trick. B deals round 2.
 
-### Examples
+The guide uses the saved seats and round number. The app records round results, so individual tricks and the original bid before a mid-game change are unavailable.
 
-```
-Bid 36, Won  → Bidder +18,  Partners share +18
-Bid 36, Lost → Bidder -36,  Partners share -36
-Bid 40, Won  → Bidder +40,  Partners share +40  (Honors 2×)
-Bid 40, Lost → Bidder -80,  Partners share -80
-Bid 56, Won  → Bidder +112, Partners share +112  (4× normal)
-Bid 56, Lost → Bidder -224, Partners share -224
-Mid-game 56, Won  → Bidder +84,  Partners share +84
-Mid-game 56, Lost → Bidder -168, Partners share -168
-```
+Completed games award gold, silver and bronze by final rank. Equal scores share a place and skip the corresponding following places. Use **Show winners** to replay the celebration.
+
+Run `node --test tests/*.test.mjs` from the project root to check scoring and deal order.
 
 ---
 

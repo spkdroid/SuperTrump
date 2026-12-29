@@ -192,3 +192,39 @@ body {
 .replay-stage-header .text-h6 {
   font-family: var(--st-font-display);
 }
+
+/* Keep flex controls separated on Vuetify versions that only ship ga-* utilities. */
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.gap-5 { gap: 20px; }
+
+.st-page-shell, .v-dialog .v-card, .live-scores-root { overflow-wrap: anywhere; }
+.st-header-row > div, .v-main { min-width: 0; }
+.v-application .v-btn { text-transform: none; letter-spacing: normal; }
+.v-card-title { white-space: normal; line-height: 1.4; }
+.v-main { padding-bottom: env(safe-area-inset-bottom); }
+
+@media (max-width: 599px) {
+  .v-main > .v-container.pa-6 { padding: 16px 12px !important; }
+  .st-header-row { gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .st-page-subtitle { font-size: .8rem; }
+  .st-page-shell .v-row:not(.v-row--dense) { margin-inline: -6px; }
+  .st-page-shell .v-row:not(.v-row--dense) > [class*="v-col"] { padding: 6px; min-width: 0; }
+  .st-page-shell .v-card-title, .v-dialog .v-card-title { font-size: 1.05rem; padding-inline: 14px !important; }
+  .st-page-shell .v-card-text:not(.pa-0) { padding-inline: 14px !important; }
+  .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content { margin: 10px; max-width: calc(100% - 20px); }
+  .v-dialog .v-card-actions { flex-wrap: wrap; padding-bottom: max(12px, env(safe-area-inset-bottom)) !important; }
+  .v-dialog .v-btn, .st-page-shell .v-btn:not(.v-btn--icon) { min-height: 40px; }
+  .v-dialog .v-btn { text-transform: none; letter-spacing: normal; }
+  .v-field input { font-size: 16px; }
+  .st-page-shell .v-input:is(.games-select, .players-select) { min-width: 0; flex: 1 1 45%; }
+  .st-page-shell .v-input:is(.games-search, .players-search) { min-width: 0; flex-basis: 100%; }
+  .st-page-shell .v-select .v-field__input { font-size: .85rem; }
+  .v-chip { max-width: 100%; }
+  .v-chip .v-chip__content { min-width: 0; }
+}
+@media (hover: none) {
+  .st-lift:hover { transform: none; }
+}

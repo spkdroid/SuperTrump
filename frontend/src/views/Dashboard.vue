@@ -5,17 +5,17 @@
       <div class="st-header-row">
         <div>
           <h1 class="st-page-title">Dashboard</h1>
-          <p class="st-page-subtitle">Super Trump Scoring Overview</p>
+          <p class="st-page-subtitle">Scoring overview</p>
         </div>
         <v-spacer />
-        <v-btn color="primary" prepend-icon="mdi-cards-outline" to="/games" rounded="lg">
+        <v-btn color="primary" prepend-icon="mdi-cards-outline" to="/games?new=1" rounded="lg">
           New Game
         </v-btn>
       </div>
 
       <!-- ── Stat Cards ──────────────────────────────────────── -->
       <v-row class="mb-4">
-        <v-col v-for="stat in statCards" :key="stat.label" cols="12" sm="6" md="3">
+        <v-col v-for="stat in statCards" :key="stat.label" cols="6" md="3">
           <v-card
             color="surface"
             rounded="xl"
@@ -55,7 +55,7 @@
             <div v-else-if="!activeGames.length" class="pa-8 text-center text-medium-emphasis">
               <v-icon size="48" class="mb-3 opacity-30">mdi-cards-outline</v-icon>
               <div>No active games. Start one!</div>
-              <v-btn class="mt-3" color="primary" to="/games" rounded="lg" size="small">
+              <v-btn class="mt-3" color="primary" to="/games?new=1" rounded="lg" size="small">
                 Create Game
               </v-btn>
             </div>
@@ -77,7 +77,7 @@
                   {{ game.num_players }} players · Round {{ game.current_round }}
                 </v-list-item-subtitle>
                 <template #append>
-                  <div class="d-flex gap-1">
+                  <div class="d-none d-sm-flex gap-1">
                     <v-avatar
                       v-for="p in (game.players || []).slice(0, 4)"
                       :key="p.id"
@@ -294,13 +294,13 @@
         </v-col>
       </v-row>
 
-      <!-- ── Scoring Quick Reference ─────────────────────────── -->
+      <!-- ── Scoring guide ─────────────────────────── -->
       <v-row class="mt-2">
         <v-col cols="12">
           <v-card color="surface" rounded="xl" elevation="0" class="st-panel">
             <v-card-title class="pa-5 pb-3">
               <v-icon color="info" class="mr-2">mdi-calculator-variant</v-icon>
-              Scoring Quick Reference
+              Scoring guide
             </v-card-title>
             <v-card-text>
               <v-row>
@@ -313,8 +313,8 @@
                     <div class="text-caption text-medium-emphasis mb-1">{{ ref.type }}</div>
                     <div class="text-subtitle-2 font-weight-bold mb-2">{{ ref.rule }}</div>
                     <div class="d-flex gap-2 flex-wrap">
-                      <v-chip color="success" size="x-small">Win: {{ ref.win }}</v-chip>
-                      <v-chip color="error" size="x-small">Lose: {{ ref.lose }}</v-chip>
+                      <v-chip color="success" size="x-small">Bidder wins {{ ref.win }}</v-chip>
+                      <v-chip color="error" size="x-small">Loses {{ ref.lose }}</v-chip>
                     </div>
                   </v-card>
                 </v-col>
@@ -393,10 +393,10 @@ const statCards = computed(() => [
 ])
 
 const scoringRef = [
-  { type: 'Normal (bid < 40)',  rule: '1× multiplier', win: 'bid/2', lose: '−bid',   accent: 'primary'   },
-  { type: 'Honors (bid 40–55)', rule: '2× multiplier', win: 'bid',   lose: '−2×bid', accent: 'info'      },
-  { type: 'Initial 56',        rule: '4× multiplier', win: '+112',  lose: '−224',   accent: 'error'     },
-  { type: 'Upgraded to 56',    rule: '3× multiplier', win: '+84',   lose: '−168',   accent: 'warning'   },
+  { type: 'Normal (bid < 40)',  rule: 'Partner ± half bid', win: 'bid', lose: '−bid',   accent: 'primary'   },
+  { type: 'Honors (bid 40–55)', rule: 'Partner ± half bid', win: 'bid',   lose: '−2×bid', accent: 'info'      },
+  { type: 'Initial 56',        rule: 'Partner +56 / −28', win: '+112',  lose: '−224',   accent: 'error'     },
+  { type: 'Upgraded to 56',    rule: 'Partner +28 / −28', win: '+84',   lose: '−168',   accent: 'warning'   },
 ]
 
 function initials(name = '') {
@@ -559,5 +559,16 @@ watch(() => store.dataRefreshToken, async () => {
 
 .milestone-strip {
   border: 1px solid rgba(var(--st-primary-rgb), 0.12);
+}
+@media (max-width: 599px) {
+  .stat-card { padding: 12px !important; height: 100%; }
+  .stat-card .mb-4 { margin-bottom: 6px !important; }
+  .stat-card .text-h3 { font-size: 1.85rem !important; line-height: 1.15; }
+  .stat-icon-wrap { width: 30px; height: 30px; }
+  .activity-item { padding-inline: 0 !important; }
+  .activity-item .v-list-item-title, .activity-item .v-list-item-subtitle { white-space: normal; display: block; }
+  .activity-item .text-right { flex-direction: column; }
+  .v-btn-toggle { display: grid; width: 100%; height: auto !important; grid-template-columns: 1fr 1fr; }
+  .v-btn-toggle .v-btn { min-height: 40px; }
 }
 </style>

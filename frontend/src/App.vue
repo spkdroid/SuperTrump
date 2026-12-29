@@ -4,25 +4,28 @@
     <v-navigation-drawer
       v-if="!isLoginRoute"
       v-model="drawer"
-      :rail="rail"
+      :rail="!compact && rail"
       :width="272"
-      permanent
+      :permanent="!compact"
+      :temporary="compact"
+      mobile-breakpoint="md"
       color="surface"
       class="nav-drawer st-drawer-surface"
     >
       <!-- Brand Header -->
-      <div class="nav-brand" :class="{ 'nav-brand-rail': rail }">
+      <div class="nav-brand" :class="{ 'nav-brand-rail': !compact && rail }">
         <div class="brand-icon-wrap">
           <img src="/logo/jester.png" alt="Super Trump logo" class="brand-logo-img" />
         </div>
         <transition name="brand-fade">
-          <div v-if="!rail" class="brand-text-wrap">
+          <div v-if="compact || !rail" class="brand-text-wrap">
             <div class="brand-name">Super Trump</div>
             <div class="brand-tagline">Card Tracker</div>
           </div>
         </transition>
-        <v-spacer v-if="!rail" />
+        <v-spacer v-if="compact || !rail" />
         <v-btn
+          v-if="!compact"
           :icon="rail ? 'mdi-chevron-right' : 'mdi-chevron-left'"
           variant="text"
           density="compact"
@@ -47,6 +50,11 @@
       </v-list>
 
       <template #append>
+        <v-list-item v-if="compact" :title="store.currentUser?.username" prepend-icon="mdi-account">
+          <template #append>
+            <v-btn icon="mdi-logout" aria-label="Logout" variant="text" @click="doLogout" />
+          </template>
+        </v-list-item>
         <v-divider class="soft-divider" />
         <v-list density="compact" nav class="py-2">
           <v-list-item
@@ -62,17 +70,18 @@
 
     <!-- ── App Bar ────────────────────────────────────── -->
     <v-app-bar v-if="!isLoginRoute" flat color="surface" class="app-bar-border st-topbar">
-      <v-app-bar-nav-icon variant="text" @click="rail = !rail" />
+      <v-app-bar-nav-icon aria-label="Toggle navigation" variant="text"
+        @click="compact ? drawer = !drawer : rail = !rail" />
       <div class="app-bar-logo-wrap mr-2">
         <img src="/logo/jester.png" alt="Super Trump logo" class="app-bar-logo-img" />
       </div>
-      <v-app-bar-title>
+      <v-app-bar-title class="ms-1">
         <span class="font-weight-bold text-on-surface">Super Trump</span>
-        <span class="text-caption ml-2 text-medium-emphasis">Scoring System</span>
+        <span v-if="!compact" class="text-caption ml-2 text-medium-emphasis">Scoring System</span>
       </v-app-bar-title>
-      <v-spacer />
+      <v-spacer v-if="!compact" />
       <v-chip
-        v-if="store.currentUser"
+        v-if="!compact && store.currentUser"
         color="surface-variant"
         size="small"
         label
@@ -81,7 +90,7 @@
         <v-icon start size="14">mdi-account</v-icon>
         {{ store.currentUser.username }}
       </v-chip>
-      <v-chip color="primary" size="small" label variant="tonal" class="mr-3">
+      <v-chip v-if="!compact" color="primary" size="small" label variant="tonal" class="mr-3">
         <v-icon start size="14">mdi-cards</v-icon>
         Live Scoring
       </v-chip>
@@ -89,6 +98,7 @@
         <template #activator="{ props }">
           <v-btn
             v-bind="props"
+            aria-label="Toggle theme"
             :icon="isDarkMode ? 'mdi-weather-sunny' : 'mdi-weather-night'"
             variant="text"
             color="primary"
@@ -101,6 +111,7 @@
         <template #activator="{ props }">
           <v-btn
             v-bind="props"
+            aria-label="Toggle sound"
             :icon="soundEnabled ? 'mdi-volume-high' : 'mdi-volume-off'"
             variant="text"
             color="primary"
@@ -109,7 +120,7 @@
           />
         </template>
       </v-tooltip>
-      <v-btn variant="text" color="primary" prepend-icon="mdi-logout" @click="doLogout">
+      <v-btn v-if="!compact" variant="text" color="primary" prepend-icon="mdi-logout" @click="doLogout">
         Logout
       </v-btn>
     </v-app-bar>
@@ -141,7 +152,7 @@
       <v-card color="surface">
         <v-card-title class="d-flex align-center pa-4">
           <v-icon color="secondary" class="mr-2">mdi-cards-playing</v-icon>
-          Super Trump — Rules Summary
+          Super Trump rules
           <v-spacer />
           <v-btn icon="mdi-close" variant="text" @click="rulesDialog = false" />
         </v-card-title>
@@ -160,7 +171,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useTheme } from 'vuetify'
+import { useDisplay, useTheme } from 'vuetify'
 import { useAppStore } from '@/store'
 import { bindTapSounds, soundEnabled, toggleSound } from '@/utils/sound'
 
@@ -168,7 +179,10 @@ const store       = useAppStore()
 const route       = useRoute()
 const router      = useRouter()
 const theme       = useTheme()
-const drawer      = ref(true)
+const { smAndDown: compact } = useDisplay()
+const drawer      = ref(!compact.value)
+watch(compact, small => { drawer.value = !small })
+watch(() => route.fullPath, () => { if (compact.value) drawer.value = false })
 const rail        = ref(false)
 const rulesDialog = ref(false)
 const themeName   = ref('supertrump-light')
@@ -195,8 +209,16 @@ const rulesSections = [
     text:  'Minimum bid: 28 | Maximum: 56\nHighest bidder sets trump or declares No Trump.\nBidder asks for 1–2 partner cards (secretly).\nBid ≥ 40 = Honors, lead with trump allowed.',
   },
   {
-    title: 'Winning',
-    text:  'Bidding team wins if they collect ≥ bid points.\nBid < 40 (Normal): Win = bid/2 | Lose = −bid (each: bidder & partners total)\nBid 40+ (Honors): Win = bid | Lose = −2×bid\nInitial bid 56: Win = 112 | Lose = −224\nUpgraded to 56 mid-game: Win = 84 | Lose = −168',
+    title: 'Deal and play order',
+    text: 'Choose players clockwise. Seat 1 deals first, then the dealer moves one seat clockwise each round. Start dealing and bidding with the next seat. Deal six cards each.\nThe first player after the dealer leads unless the opening bid is at least 40. In that case the bidder leads. Continue clockwise. Each trick winner leads the next trick.',
+  },
+  {
+    title: 'Scoring',
+    text: 'The bidding team wins by collecting at least the bid. Opponents score zero.\n28–39 · Bidder wins or loses the bid.\n40–55 · Bidder wins the bid or loses twice the bid.\nOpening 56 · Bidder +112, each partner +56 on a win. Bidder −224, each partner −28 on a loss.\nUpgraded 56 · Bidder +84 or −168.\nExcept for a winning opening 56, each partner wins or loses half the bid rounded down. Last Round doubles every score.',
+  },
+  {
+    title: 'Medals',
+    text: 'The three highest places earn gold, silver and bronze. Tied players share a place. For example, two gold medalists are followed by bronze.',
   },
 ]
 
@@ -348,4 +370,8 @@ watch(themeName, (next) => {
 /* Brand transition */
 .brand-fade-enter-active, .brand-fade-leave-active { transition: opacity 0.15s; }
 .brand-fade-enter-from, .brand-fade-leave-to { opacity: 0; }
+@media (max-width: 359px) {
+  .app-bar-logo-wrap { width: 26px; height: 26px; margin-right: 0 !important; }
+  .st-topbar .v-toolbar-title { font-size: 1rem; }
+}
 </style>

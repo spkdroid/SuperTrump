@@ -10,8 +10,8 @@
           </p>
         </div>
         <v-spacer />
-        <div class="d-flex align-center gap-2 flex-wrap">
-          <v-btn-toggle v-model="filter" density="compact" rounded="lg" color="primary" class="games-filter-toggle">
+        <div class="game-tools d-flex align-center gap-2 flex-wrap">
+          <v-btn-toggle v-model="filter" mandatory density="compact" rounded="lg" color="primary" class="games-filter-toggle">
             <v-btn value="all" size="small">All</v-btn>
             <v-btn value="active" size="small">Active</v-btn>
             <v-btn value="completed" size="small">Completed</v-btn>
@@ -119,7 +119,8 @@
               :key="player.id"
               class="d-flex align-center mb-2"
             >
-              <v-icon
+              <PlaceMedal v-if="player.final_rank" :rank="player.final_rank" class="mr-2" />
+              <v-icon v-else
                 :color="['secondary','grey-lighten-2','amber-darken-3'][idx]"
                 size="14"
                 class="mr-2"
@@ -144,7 +145,7 @@
 
           <!-- Avatar row -->
           <v-divider />
-          <div class="pa-4 d-flex align-center">
+          <div class="pa-4 d-flex align-center flex-wrap game-footer">
             <div class="d-flex">
               <v-avatar
                 v-for="p in (game.players || []).slice(0, 5)"
@@ -204,7 +205,7 @@
       </v-row>
 
       <!-- ── Create Game Dialog ─────────────────────────────── -->
-      <v-dialog v-model="createDialog" max-width="520" persistent>
+      <v-dialog v-model="createDialog" max-width="520" persistent scrollable :fullscreen="xs">
         <v-card color="surface" rounded="xl" class="st-panel">
         <v-card-title class="pa-5 pb-3 d-flex align-center">
           <v-icon color="primary" class="mr-2">mdi-cards-outline</v-icon>
@@ -228,6 +229,17 @@
               {{ newGame.playerIds.length }} selected
             </v-chip>
           </div>
+          <p class="text-body-2 mb-3">Select players clockwise, starting with the first dealer. Move players below to adjust their seats.</p>
+          <ol v-if="seats.length" class="seats mb-4">
+            <li v-for="(player, index) in seats" :key="player.id">
+              <strong>{{ index + 1 }}</strong>
+              <span class="flex-grow-1">{{ player.name }} <small v-if="!index" class="text-primary">· Dealer</small></span>
+              <v-btn icon="mdi-arrow-up" variant="text" size="small" :disabled="!index"
+                :aria-label="`Move ${player.name} up`" @click="moveSeat(index, -1)" />
+              <v-btn icon="mdi-arrow-down" variant="text" size="small" :disabled="index === seats.length - 1"
+                :aria-label="`Move ${player.name} down`" @click="moveSeat(index, 1)" />
+            </li>
+          </ol>
           <div v-if="!allPlayers.length" class="text-center py-4 text-medium-emphasis text-body-2">
             No players found.
             <router-link to="/players" class="text-primary">Add players first.</router-link>
@@ -239,6 +251,7 @@
               cols="12" sm="6"
             >
               <v-card
+                :aria-pressed="newGame.playerIds.includes(p.id)"
                 :color="newGame.playerIds.includes(p.id) ? 'primary' : 'surface-variant'"
                 rounded="lg"
                 elevation="0"
@@ -315,7 +328,12 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { gamesAPI, playersAPI } from '@/api'
 import { useAppStore } from '@/store'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useDisplay } from 'vuetify'
+import PlaceMedal from '@/components/PlaceMedal.vue'
+
+const { xs } = useDisplay()
+const route = useRoute()
 
 const store  = useAppStore()
 const router = useRouter()
@@ -328,17 +346,25 @@ const filter       = ref('all')
 const search       = ref('')
 const sortBy       = ref('recent')
 const ownership    = ref('all')
-const createDialog = ref(false)
+const createDialog = ref(route.query.new === '1')
 const deleteDialog = ref(false)
 const deletingGame = ref(null)
 
 const newGame = ref({ name: '', playerIds: [] })
 
+const seats = computed(() => newGame.value.playerIds.map(id => allPlayers.value.find(p => p.id === id)).filter(Boolean))
+
+function moveSeat(index, offset) {
+  const ids = newGame.value.playerIds
+  const [id] = ids.splice(index, 1)
+  ids.splice(index + offset, 0, id)
+}
+
 const sortOptions = [
   { title: 'Most Recent', value: 'recent' },
   { title: 'Oldest First', value: 'oldest' },
   { title: 'Name (A-Z)', value: 'name_asc' },
-  { title: 'Players (High-Low)', value: 'players_desc' },
+  { title: 'Players ↓', value: 'players_desc' },
 ]
 
 const ownershipOptions = [
@@ -379,7 +405,10 @@ const completedCount = computed(() => games.value.filter(g => g.status === 'comp
 
 function initials(n = '') { return n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() }
 function fmtDate(d)       { return new Date(d).toLocaleDateString() }
-function topOf(players)   { return (players || []).slice().sort((a,b) => b.current_score - a.current_score).slice(0,3) }
+function topOf(players) {
+  const sorted = [...(players || [])].sort((a, b) => b.current_score - a.current_score)
+  return sorted[0]?.final_rank ? sorted.filter(p => p.final_rank <= 3) : sorted.slice(0, 3)
+}
 function canManage(game)  { return store.canManageGame(game) }
 
 function togglePlayer(id) {
@@ -459,5 +488,17 @@ watch(() => store.dataRefreshToken, async () => {
 .game-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--st-hover-shadow);
+}
+.seats { background: var(--st-soft-fill); border-radius: 12px; padding: 6px 10px; }
+.seats li { display: flex; align-items: center; gap: 8px; font-size: .9rem; overflow-wrap: anywhere; }
+.seats strong { color: rgb(var(--v-theme-primary)); min-width: 20px; }
+.game-footer { row-gap: 10px; }
+@media (max-width: 599px) {
+  .game-tools { width: 100%; }
+  .game-footer { padding: 12px !important; }
+  .game-footer > .v-btn { padding-inline: 10px; }
+  .game-tools > .v-btn { order: -1; width: 100%; }
+  .games-filter-toggle { width: 100%; }
+  .games-filter-toggle .v-btn { flex: 1; }
 }
 </style>

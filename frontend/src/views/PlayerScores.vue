@@ -67,7 +67,7 @@
 
           <!-- Rank badge -->
           <div class="focus-rank">
-            <span class="rank-emoji">{{ ['🥇','🥈','🥉'][focusRank] ?? `#${focusRank + 1}` }}</span>
+            <PlaceMedal :rank="focusPlayer.final_rank || focusPlayer.rank" class="rank-emoji" />
           </div>
 
           <!-- Avatar -->
@@ -162,9 +162,6 @@
             <v-chip :color="game.status === 'active' ? 'success' : 'grey'" label size="x-small">
               {{ game.status === 'active' ? 'LIVE' : 'COMPLETED' }}
             </v-chip>
-            <v-chip v-if="leaderboard[0]?.rank_title" :color="leaderboard[0].badge_color || 'primary'" size="x-small" variant="tonal" label>
-              {{ leaderboard[0].rank_title }} · {{ leaderboard[0].trophy_count || 0 }} trophies
-            </v-chip>
           </div>
           <div class="text-caption text-medium-emphasis">
             Round {{ game.current_round }} · {{ leaderboard.length }} players
@@ -189,9 +186,13 @@
         </div>
       </div>
 
+      <PlayOrder v-if="game.status === 'active'" :players="game.players" :round-number="game.current_round + 1" class="mx-4 mt-3" />
+      <v-btn v-else class="ma-4" color="primary" prepend-icon="mdi-medal" @click="winnerDialog = true">Show winners</v-btn>
+      <GameResults v-model="winnerDialog" :game="game" :leaderboard="leaderboard" />
+
       <!-- Live stats strip -->
       <v-row class="mx-0 my-2 live-stats-strip">
-        <v-col cols="12" md="3" v-for="stat in liveStats" :key="stat.label" class="px-2">
+        <v-col cols="6" md="3" v-for="stat in liveStats" :key="stat.label" class="px-2">
           <v-card color="surface" rounded="xl" elevation="0" class="pa-4 st-panel live-stat-card">
             <div class="text-caption text-medium-emphasis">{{ stat.label }}</div>
             <div class="text-h5 font-weight-black" :class="stat.className">{{ stat.value }}</div>
@@ -201,7 +202,7 @@
       </v-row>
 
       <!-- Leading player hero banner -->
-      <div v-if="leaderboard[0]" class="leader-hero">
+      <div v-if="game.status === 'active' && rounds.length && leaderboard[0]" class="leader-hero">
         <div class="lh-left">
           <div class="lh-crown">👑</div>
           <v-avatar :color="leaderboard[0].avatar_color" size="52" rounded="xl">
@@ -235,7 +236,7 @@
           class="playing-card"
           :class="{ 'pcard-leader': idx === 0, 'pcard-flash': flashedPlayers.has(String(entry.player_id)) }"
           :style="`--pcolor:${entry.avatar_color}; --suit-color:${SUIT_COLORS[idx % 4]}`"
-          @click="openFocus(entry, idx)"
+          @click="openFocus(entry)"
         >
           <!-- Top-left corner -->
           <div class="pc-corner pc-tl">
@@ -262,7 +263,7 @@
             </v-avatar>
 
             <v-chip
-              v-if="entry.rank_title"
+              v-if="entry.rank_title && !entry.final_rank"
               size="x-small"
               :color="entry.badge_color || 'primary'"
               variant="tonal"
@@ -272,6 +273,7 @@
               {{ entry.rank_title }} · {{ entry.trophy_count || 0 }}
             </v-chip>
 
+            <PlaceMedal v-if="entry.final_rank" :rank="entry.final_rank" label />
             <!-- Name -->
             <div class="pc-name">{{ entry.player_name }}</div>
 
@@ -372,6 +374,9 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTheme } from 'vuetify'
 import { gamesAPI, playersAPI } from '@/api'
+import PlayOrder from '@/components/PlayOrder.vue'
+import GameResults from '@/components/GameResults.vue'
+import PlaceMedal from '@/components/PlaceMedal.vue'
 import { buildChartSeries } from '@/utils/scoring'
 
 const route  = useRoute()
@@ -387,7 +392,7 @@ const rounds      = ref([])
 const activeGames = ref([])
 const liveEvents  = ref([])
 const focusPlayer = ref(null)
-const focusRank   = ref(0)
+const winnerDialog = ref(false)
 const lastRefresh = ref(null)
 const autoRefresh = ref(true)
 const flashedPlayers = ref(new Set())
@@ -412,16 +417,16 @@ function bidWinPct(e) {
 const isDarkMode = computed(() => theme.global.name.value === 'supertrump-dark')
 
 const liveStats = computed(() => {
-  const leader = leaderboard.value[0]
+  const leader = rounds.value.length ? leaderboard.value[0] : null
   const roundsCount = rounds.value.length
   const bidsWon = rounds.value.filter((round) => round.bid_won).length
   const lastEvent = latestEvent.value
 
   return [
     {
-      label: 'Current Leader',
+      label: game.value?.status === 'completed' ? 'First place' : 'Current Leader',
       value: leader ? leader.player_name : 'Waiting',
-      detail: leader ? `${leader.rank_title || 'Bronze'} · ${leader.trophy_count || 0} trophies` : 'No round yet',
+      detail: leader ? `${leader.current_score} points` : 'No round yet',
       className: 'text-secondary',
     },
     {
@@ -492,9 +497,8 @@ function lastRoundDelta(playerId) {
   return p ? p.score : null
 }
 
-function openFocus(entry, idx) {
+function openFocus(entry) {
   focusPlayer.value = entry
-  focusRank.value   = idx
 }
 
 function selectGame(id) {
@@ -507,7 +511,7 @@ function mergePlayerMeta(rows, players) {
   const metaById = new Map((players || []).map((player) => [String(player.id), player]))
   return rows.map((row) => {
     const meta = metaById.get(String(row.player_id))
-    return meta ? { ...row, ...meta } : row
+    return meta ? { ...meta, ...row } : row
   })
 }
 
@@ -593,6 +597,7 @@ const chartOptions = computed(() => ({
 }))
 
 async function fetchAll(quiet = false) {
+  const requestedId = gameId.value
   if (!quiet) loading.value = true
   else refreshing.value = true
   try {
@@ -603,6 +608,7 @@ async function fetchAll(quiet = false) {
       playersAPI.getAll(),
       gamesAPI.getAll({ status: 'active' }),
     ])
+    if (requestedId !== gameId.value) return
     game.value        = gRes.data
     leaderboard.value = mergePlayerMeta(lRes.data, pRes.data)
     rounds.value      = rRes.data
@@ -614,11 +620,10 @@ async function fetchAll(quiet = false) {
       const updated = leaderboard.value.find(e => e.player_id === focusPlayer.value.player_id)
       if (updated) {
         focusPlayer.value = updated
-        focusRank.value   = leaderboard.value.indexOf(updated)
       }
     }
 
-    if (latestEvent.value?.type === 'game_completed') {
+    if (game.value?.status === 'completed') {
       autoRefresh.value = false
       stopAutoRefresh()
     }
@@ -653,13 +658,26 @@ onUnmounted(() => {
   if (flashTimer) clearTimeout(flashTimer)
 })
 
+watch(game, (current, previous) => {
+  if (current?.id === previous?.id && previous?.status === 'active' && current?.status === 'completed') {
+    focusPlayer.value = null
+    winnerDialog.value = true
+  }
+})
+
 watch(() => route.params.id, async (nextId) => {
+  if (!nextId) return
+  disconnectStream()
+  stopAutoRefresh()
+  autoRefresh.value = true
+  winnerDialog.value = false
   gameId.value = nextId
   focusPlayer.value = null
   liveEvents.value = []
   latestEvent.value = null
   await fetchAll()
   connectStream()
+  if (autoRefresh.value) startAutoRefresh()
 })
 </script>
 
@@ -713,7 +731,7 @@ watch(() => route.params.id, async (nextId) => {
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--st-border);
   position: sticky;
-  top: 0;
+  top: var(--v-layout-top);
   z-index: 10;
 }
 
@@ -792,6 +810,7 @@ watch(() => route.params.id, async (nextId) => {
 .playing-card {
   position: relative;
   aspect-ratio: 5 / 7;
+  min-height: 280px;
   border-radius: 16px;
   background: linear-gradient(170deg, var(--st-surface) 0%, var(--st-surface-elevated) 56%, color-mix(in srgb, var(--st-surface-elevated) 82%, var(--st-bg)) 100%);
   border: 1.5px solid color-mix(in srgb, var(--suit-color) 24%, var(--st-border));
@@ -1198,5 +1217,31 @@ watch(() => route.params.id, async (nextId) => {
 .focus-slide-enter-from,
 .focus-slide-leave-to {
   opacity: 0;
+}
+@media (max-width: 599px) {
+  .scores-header { position: static; flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
+  .scores-header > .flex-grow-1 { flex: 1 1 calc(100% - 60px); }
+  .scores-header > div:last-child { margin-left: auto; }
+  .match-strip { flex-wrap: nowrap; overflow-x: auto; padding-block: 2px; }
+  .match-chip { flex: none; max-width: 100%; }
+  .match-chip :deep(.v-btn__content) { white-space: normal; line-height: 1.2; }
+  .live-stat-card { height: 100%; min-height: 0; padding: 12px !important; }
+  .live-stat-card .text-h5 { font-size: 1.12rem !important; line-height: 1.25; }
+  .live-stats-strip > div { padding-block: 5px; }
+  .leader-hero { flex-wrap: wrap; gap: 8px; padding: 12px; }
+  .leader-hero > div:last-child { margin-left: auto; }
+  .leader-hero .v-chip, .lh-crown { display: none; }
+  .lh-left { flex: 1 1 140px; }
+  .scores-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px !important; }
+  .playing-card { aspect-ratio: auto; min-height: 0; }
+  .playing-card:hover { transform: none; }
+  .pc-body { padding: 14px 5px 24px; }
+  .pc-badge { margin-bottom: 2px; }
+  .pc-stat { padding-inline: 4px; min-width: 29px; }
+  .pc-br { right: 5px; bottom: 4px; }
+  .pc-br .pc-corner-suit { display: none; }
+  .pc-tl { top: 7px; left: 7px; }
+  .focus-card { padding-inline: 14px; max-height: 92dvh; overflow-y: auto; }
+  .focus-stats { grid-template-columns: 1fr 1fr; }
 }
 </style>

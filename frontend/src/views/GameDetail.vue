@@ -7,7 +7,7 @@
 
       <template v-else-if="game">
         <!-- ── Header ───────────────────────────────────────── -->
-        <div class="st-header-row align-start gap-3 flex-wrap">
+        <div class="game-header st-header-row align-start gap-3 flex-wrap">
           <v-btn icon="mdi-arrow-left" variant="text" @click="$router.push('/games')" />
           <div class="flex-grow-1">
             <div class="d-flex align-center gap-2 flex-wrap">
@@ -25,38 +25,41 @@
               Started {{ fmtDate(game.created_at) }} · Owner {{ game.owner_username || 'admin' }}
             </p>
           </div>
-          <div class="d-flex gap-2 align-center flex-wrap">
-            <v-btn
-              v-if="game.status === 'active'"
-              :color="autoRefresh ? 'primary' : 'grey'"
-              :variant="autoRefresh ? 'tonal' : 'outlined'"
-              size="small"
-              rounded="pill"
-              :prepend-icon="autoRefresh ? 'mdi-refresh-auto' : 'mdi-refresh'"
-              @click="toggleAutoRefresh"
-            >
-              {{ autoRefresh ? 'Auto refresh' : 'Refresh off' }}
+          <div class="game-actions d-flex gap-2 align-center flex-wrap">
+            <v-btn v-if="game.status === 'completed'" color="primary" prepend-icon="mdi-medal" @click="winnerDialog = true">
+              Show winners
             </v-btn>
-            <v-btn
-              v-if="game.status === 'active'"
-              :color="soundEnabled ? 'success' : 'grey'"
-              :variant="soundEnabled ? 'tonal' : 'outlined'"
-              size="small"
-              rounded="pill"
-              :prepend-icon="soundEnabled ? 'mdi-volume-high' : 'mdi-volume-off'"
-              @click="toggleSound"
-            >
-              {{ soundEnabled ? 'Sound on' : 'Sound off' }}
-            </v-btn>
-            <v-btn
-              v-if="game.status === 'active'"
-              icon="mdi-refresh"
-              size="small"
-              variant="text"
-              color="primary"
-              :loading="refreshing"
-              @click="doRefresh"
-            />
+            <div v-else class="refresh-tools d-flex align-center gap-2">
+              <v-btn
+                :color="autoRefresh ? 'primary' : 'grey'"
+                :variant="autoRefresh ? 'tonal' : 'outlined'"
+                size="small"
+                rounded="pill"
+                :prepend-icon="autoRefresh ? 'mdi-refresh-auto' : 'mdi-refresh'"
+                @click="toggleAutoRefresh"
+              >
+                {{ autoRefresh ? 'Auto refresh' : 'Refresh off' }}
+              </v-btn>
+              <v-btn
+                :color="soundEnabled ? 'success' : 'grey'"
+                :variant="soundEnabled ? 'tonal' : 'outlined'"
+                size="small"
+                rounded="pill"
+                :prepend-icon="soundEnabled ? 'mdi-volume-high' : 'mdi-volume-off'"
+                @click="toggleSound"
+              >
+                {{ soundEnabled ? 'Sound on' : 'Sound off' }}
+              </v-btn>
+              <v-btn
+                icon="mdi-refresh"
+                size="small"
+                variant="text"
+                color="primary"
+                :loading="refreshing"
+                aria-label="Refresh scores"
+                @click="doRefresh"
+              />
+            </div>
             <v-btn
               v-if="game.status === 'active'"
               color="info"
@@ -109,12 +112,12 @@
           You can view this game, but only the owner or admin can add rounds, undo rounds, or end it.
         </v-alert>
 
-        <v-row v-if="gameInsights.length" class="mb-4 game-insight-grid">
+        <PlayOrder v-if="game.status === 'active'" :players="game.players" :round-number="game.current_round + 1" class="mb-5" />
+        <v-row v-if="rounds.length && gameInsights.length" class="mb-4 game-insight-grid">
           <v-col
             v-for="insight in gameInsights"
             :key="insight.key"
-            cols="12"
-            sm="6"
+            cols="6"
             lg="3"
           >
             <v-card
@@ -143,25 +146,19 @@
           <v-card color="surface" rounded="xl" elevation="0" class="st-panel st-panel-fill">
             <v-card-title class="pa-5 pb-3 d-flex align-center">
               <v-icon color="secondary" class="mr-2">mdi-trophy</v-icon>
-              Standings
+              {{ seating ? 'Seat order' : 'Standings' }}
             </v-card-title>
             <v-card-text class="pa-0">
               <div
-                v-for="(entry, idx) in leaderboard"
+                v-for="entry in standingRows"
                 :key="entry.player_id"
-                class="d-flex align-center px-5 py-3"
-                :class="{ 'leader-row': idx === 0 }"
+                class="standing d-flex align-center px-5 py-3"
+                :class="{ 'leader-row': !seating && Number(entry.rank) === 1 }"
               >
                 <!-- Rank -->
-                <div class="rank-badge mr-3" :class="`rank-${idx + 1}`">
-                  <v-icon
-                    v-if="idx < 3"
-                    :color="['secondary','grey-lighten-2','amber-darken-3'][idx]"
-                    size="18"
-                  >mdi-crown</v-icon>
-                  <span v-else class="text-caption font-weight-bold text-medium-emphasis">
-                    {{ idx + 1 }}
-                  </span>
+                <div class="rank-badge mr-3">
+                  <PlaceMedal v-if="entry.final_rank" :rank="entry.final_rank" />
+                  <span v-else class="text-caption font-weight-bold">{{ seating ? entry.seat_number : entry.rank }}</span>
                 </div>
 
                 <!-- Avatar + Name -->
@@ -172,8 +169,11 @@
                 </v-avatar>
                 <div class="flex-grow-1">
                   <div class="text-body-2 font-weight-medium">{{ entry.player_name }}</div>
-                  <div class="text-caption text-medium-emphasis">
-                    {{ entry.rounds_played }} rounds · {{ entry.times_bidder }} bids
+                  <div v-if="seating" class="text-caption text-medium-emphasis">
+                    {{ entry.seat_number === 1 ? 'First dealer' : entry.seat_number === 2 ? 'Bids first' : '' }}
+                  </div>
+                  <div v-else class="text-caption text-medium-emphasis">
+                    {{ entry.rounds_played }} {{ entry.rounds_played === 1 ? 'round' : 'rounds' }} · {{ entry.times_bidder }} {{ entry.times_bidder === 1 ? 'bid' : 'bids' }}
                     <span v-if="entry.times_bidder > 0">
                       ({{ Math.round(entry.bids_won / entry.times_bidder * 100) }}% won)
                     </span>
@@ -183,8 +183,8 @@
                       {{ playerMomentum(entry.player_id).icon }}
                     </v-icon>
                     <span>{{ playerMomentum(entry.player_id).label }}</span>
-                    <span v-if="idx > 0" class="micro-separator">|</span>
-                    <span v-if="idx > 0">{{ pointsBehind(entry) }} back</span>
+                    <span v-if="pointsBehind(entry) > 0" class="micro-separator">|</span>
+                    <span v-if="pointsBehind(entry) > 0">{{ pointsBehind(entry) }} back</span>
                   </div>
                 </div>
 
@@ -379,7 +379,7 @@
           </v-col>
         </v-row>
 
-        <RoundHistory :rounds="rounds" :can-delete="store.isAdmin" @delete="onRoundDeleted" />
+        <RoundHistory :players="game.players" :rounds="rounds" :can-delete="store.isAdmin" @delete="onRoundDeleted" />
       </template>
     </div>
 
@@ -516,149 +516,19 @@
           End Game?
         </v-card-title>
         <v-card-text class="pa-5 pt-0 text-medium-emphasis">
-          This will finalise all scores and crown a winner. You can still view the
-          game history afterwards.
+          This will finalize the scores and award gold, silver and bronze medals. You can still view the game history afterwards.
         </v-card-text>
         <v-card-actions class="pa-4">
           <v-spacer />
           <v-btn variant="text" @click="completeDialog = false">Cancel</v-btn>
           <v-btn color="secondary" rounded="lg" :loading="saving" @click="completeGame()">
-            End &amp; Declare Winner
+            Declare Winners
           </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
 
-    <!-- 🏆 Winner Announcement — Full-screen animated -->
-    <v-dialog v-model="winnerDialog" fullscreen persistent transition="fade-transition">
-      <div class="winner-overlay">
-        <!-- Confetti -->
-        <div class="confetti-container" aria-hidden="true">
-          <div v-for="(s, ci) in confettiStyles" :key="ci" class="confetti-piece" :style="s" />
-        </div>
-
-        <div class="winner-content">
-          <!-- Trophy header -->
-          <div class="winner-header">
-            <div class="trophy-bounce">🏆</div>
-            <h1 class="game-over-text">Game Over!</h1>
-            <p class="text-medium-emphasis mb-2 winner-subtitle">{{ game?.name }}</p>
-          </div>
-
-          <!-- Winner showcase -->
-          <div v-if="leaderboard[0]" class="winner-showcase">
-            <div class="glow-ring">
-              <v-avatar
-                :color="leaderboard[0].avatar_color"
-                size="100"
-                rounded="xl"
-                class="winner-avatar-anim"
-              >
-                <span class="winner-avatar-initial">
-                  {{ initials(leaderboard[0].player_name) }}
-                </span>
-              </v-avatar>
-            </div>
-            <div class="winner-name-text">{{ leaderboard[0].player_name }}</div>
-            <div class="champion-badge">🥇 CHAMPION</div>
-            <div class="winner-score-big">
-              {{ leaderboard[0].current_score >= 0 ? '+' : '' }}{{ leaderboard[0].current_score }}
-            </div>
-            <div v-if="winnerAwards.length" class="winner-awards">
-              <v-chip
-                v-for="award in winnerAwards"
-                :key="`winner-${award.key}`"
-                :color="award.color"
-                size="small"
-                variant="tonal"
-                label
-                :prepend-icon="award.icon"
-              >
-                {{ award.title }}
-              </v-chip>
-            </div>
-          </div>
-
-          <!-- Podium (top 3) -->
-          <div v-if="leaderboard.length > 1" class="podium-wrap">
-            <!-- 2nd -->
-            <div v-if="leaderboard[1]" class="podium-slot">
-              <v-avatar :color="leaderboard[1].avatar_color" size="46" rounded="lg">
-                <span class="st-avatar-initial-lg">{{ initials(leaderboard[1].player_name) }}</span>
-              </v-avatar>
-              <div class="podium-pname">{{ shortName(leaderboard[1].player_name) }}</div>
-              <div class="podium-pscore podium-pscore-silver">{{ leaderboard[1].current_score >= 0 ? '+' : '' }}{{ leaderboard[1].current_score }}</div>
-              <div class="podium-block podium-block-silver">🥈</div>
-            </div>
-            <!-- 1st pedestal -->
-            <div class="podium-slot">
-              <div class="podium-block podium-block-gold">🥇</div>
-            </div>
-            <!-- 3rd -->
-            <div v-if="leaderboard[2]" class="podium-slot">
-              <v-avatar :color="leaderboard[2].avatar_color" size="46" rounded="lg">
-                <span class="st-avatar-initial-lg">{{ initials(leaderboard[2].player_name) }}</span>
-              </v-avatar>
-              <div class="podium-pname">{{ shortName(leaderboard[2].player_name) }}</div>
-              <div class="podium-pscore podium-pscore-bronze">{{ leaderboard[2].current_score >= 0 ? '+' : '' }}{{ leaderboard[2].current_score }}</div>
-              <div class="podium-block podium-block-bronze">🥉</div>
-            </div>
-          </div>
-
-          <!-- Full standings -->
-          <v-card class="standings-card" color="surface" rounded="xl" elevation="2">
-            <div class="pa-4 pb-0 text-caption font-weight-bold text-medium-emphasis standings-title">
-              FINAL STANDINGS
-            </div>
-            <v-list bg-color="transparent" density="compact" class="pb-2">
-              <v-list-item
-                v-for="(entry, idx) in leaderboard"
-                :key="entry.player_id"
-                class="standing-row px-4"
-                :class="{ 'standing-winner': idx === 0 }"
-                :style="{ animationDelay: `${idx * 0.08 + 0.4}s` }"
-                rounded="lg"
-              >
-                <template #prepend>
-                  <span class="medal-icon mr-2">{{ ['🥇','🥈','🥉'][idx] ?? `#${idx+1}` }}</span>
-                  <v-avatar :color="entry.avatar_color" size="30" rounded="lg" class="mr-3">
-                    <span class="st-avatar-initial-sm">{{ initials(entry.player_name) }}</span>
-                  </v-avatar>
-                </template>
-                <v-list-item-title class="text-body-2 font-weight-medium">{{ entry.player_name }}</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">{{ entry.rounds_played }} rounds · {{ entry.times_bidder }} bids</v-list-item-subtitle>
-                <template #append>
-                  <v-chip
-                    :color="entry.current_score >= 0 ? 'success' : 'error'"
-                    size="small" label class="font-weight-bold"
-                  >
-                    {{ entry.current_score >= 0 ? '+' : '' }}{{ entry.current_score }}
-                  </v-chip>
-                </template>
-              </v-list-item>
-            </v-list>
-          </v-card>
-
-          <!-- Actions -->
-          <div class="winner-actions">
-            <v-btn
-              size="large" color="primary" rounded="pill" elevation="4"
-              prepend-icon="mdi-plus-circle"
-              @click="winnerDialog = false; $router.push('/games')"
-            >
-              New Game
-            </v-btn>
-            <v-btn
-              size="large" variant="outlined" color="primary" rounded="pill"
-              prepend-icon="mdi-eye"
-              @click="winnerDialog = false"
-            >
-              View Results
-            </v-btn>
-          </div>
-        </div>
-      </div>
-    </v-dialog>
+    <GameResults v-if="game" v-model="winnerDialog" :game="game" :leaderboard="leaderboard" :awards="winnerAwards" />
   </v-container>
 </template>
 
@@ -669,7 +539,10 @@ import { gamesAPI } from '@/api'
 import { useAppStore } from '@/store'
 import { BID_TYPE_LABELS, SUIT_META, buildChartSeries } from '@/utils/scoring'
 import { parsePartnerCards } from '@/utils/cards'
-import { playWinnerSound, playTapSound, soundEnabled, toggleSound } from '@/utils/sound'
+import GameResults from '@/components/GameResults.vue'
+import PlaceMedal from '@/components/PlaceMedal.vue'
+import PlayOrder from '@/components/PlayOrder.vue'
+import { playTapSound, soundEnabled, toggleSound } from '@/utils/sound'
 import PartnerCardFace from '@/components/PartnerCardFace.vue'
 import RoundEntry   from '@/components/RoundEntry.vue'
 import RoundHistory from '@/components/RoundHistory.vue'
@@ -697,7 +570,6 @@ let   refreshTimer    = null
 const lastGameSnapshot = ref('')
 
 function initials(n = '') { return n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() }
-function shortName(n = '') { return n.split(' ')[0] }
 function fmtDate(d)       { return new Date(d).toLocaleDateString() }
 function suitLabel(suit) { return SUIT_META[suit]?.label || '—' }
 
@@ -754,17 +626,6 @@ const replayWinnerPlayers = computed(() => {
     }))
 })
 
-// Deterministic confetti styles — stable across renders
-const confettiStyles = Array.from({ length: 65 }, (_, i) => ({
-  left:              `${(i * 17 + 7) % 100}%`,
-  animationDelay:    `${((i * 0.13) % 4).toFixed(2)}s`,
-  animationDuration: `${(2.5 + (i * 0.19) % 2.5).toFixed(2)}s`,
-  background:        ['#1D4ED8','#2563EB','#0EA5E9','#3B82F6','#38BDF8','#60A5FA','#93C5FD','#D97706'][i % 8],
-  width:             `${6 + (i % 5) * 2}px`,
-  height:            `${10 + (i % 4) * 3}px`,
-  borderRadius:      i % 3 === 0 ? '50%' : '2px',
-}))
-
 const chartData = computed(() => {
   if (!game.value || !rounds.value.length) return { series: [], colors: [], categories: [] }
   return buildChartSeries(game.value.players || [], rounds.value)
@@ -787,6 +648,14 @@ const chartOptions = computed(() => ({
   legend: { labels: { colors: '#1E3A8A' } },
   tooltip: { theme: 'light' },
 }))
+
+const seating = computed(() => game.value?.status === 'active' && !rounds.value.length)
+const standingRows = computed(() => {
+  if (!seating.value) return leaderboard.value
+  return game.value.players.map(player => ({
+    ...player, player_id: player.id, player_name: player.name,
+  }))
+})
 
 const leader = computed(() => leaderboard.value[0] || null)
 const runnerUp = computed(() => leaderboard.value[1] || null)
@@ -908,7 +777,7 @@ const gameInsights = computed(() => {
   return [
     {
       key: 'race',
-      label: 'Race Leader',
+      label: game.value.status === 'completed' ? 'First place' : 'Race leader',
       value: leader.value ? leader.value.player_name : 'Ready',
       detail: rounds.value.length
         ? margin === 0
@@ -921,7 +790,7 @@ const gameInsights = computed(() => {
     },
     {
       key: 'bid-health',
-      label: 'Bid Health',
+      label: 'Bids won',
       value: bidStats.value.total ? `${bidStats.value.rate}%` : 'No bids',
       detail: bidStats.value.total
         ? `${bidStats.value.won} won, ${bidStats.value.lost} lost`
@@ -932,8 +801,8 @@ const gameInsights = computed(() => {
     },
     {
       key: 'stakes',
-      label: 'Table Stakes',
-      value: rounds.value.length ? `Avg ${averageBid.value}` : 'Bid 28+',
+      label: 'Average bid',
+      value: rounds.value.length ? averageBid.value : 'Bid 28+',
       detail: highBid
         ? `High bid ${highBid.bid_amount} by ${highBid.bidder_name}`
         : 'Bid range opens at 28',
@@ -943,7 +812,7 @@ const gameInsights = computed(() => {
     },
     {
       key: 'swing',
-      label: 'Biggest Swing',
+      label: 'Biggest swing',
       value: swing ? signed(swing.score) : 'Waiting',
       detail: swing
         ? `${swing.playerName}, round ${swing.roundNumber}`
@@ -1154,7 +1023,7 @@ function toggleAutoRefresh() {
 }
 
 async function fetchAll(quiet = false) {
-  const previousSnapshot = lastGameSnapshot.value || snapshotGameState()
+  const previousSnapshot = lastGameSnapshot.value
   if (!quiet) loading.value = true
   else refreshing.value = true
   try {
@@ -1166,7 +1035,8 @@ async function fetchAll(quiet = false) {
     game.value        = gRes.data
     leaderboard.value = lRes.data
     rounds.value      = rRes.data
-    handleLiveUpdate(previousSnapshot)
+    if (quiet && game.value.status === 'active') handleLiveUpdate(previousSnapshot)
+    else lastGameSnapshot.value = snapshotGameState()
   } finally {
     loading.value = false
     refreshing.value = false
@@ -1177,9 +1047,8 @@ async function onRoundSaved() {
   roundDialog.value = false
   if (lastRoundMode.value) {
     lastRoundMode.value = false
-    store.notify('Last round recorded! Finalising scores...')
     await fetchAll()
-    await completeGame(true)
+    await completeGame()
   } else {
     store.notify('Round recorded!')
     await fetchAll()
@@ -1191,35 +1060,32 @@ async function onRoundDeleted() {
   await fetchAll()
 }
 
-async function completeGame(fromLastRound = false) {
+async function completeGame() {
   saving.value = true
   try {
     await gamesAPI.complete(gameId)
     store.triggerDataRefresh()
-    if (!fromLastRound) {
-      store.notify('🏆 Game completed!')
-      completeDialog.value = false
-    }
+    completeDialog.value = false
     await fetchAll()
-    winnerDialog.value = true
   } finally { saving.value = false }
 }
-
-watch(winnerDialog, visible => {
-  if (visible) playWinnerSound()
-})
 
 watch(replayDialog, (visible) => {
   if (!visible) clearReplayTimers()
 })
 
-watch(() => game.value?.status, (status) => {
+watch(() => game.value?.status, (status, previous) => {
+  if (previous === 'active' && status === 'completed') {
+    roundDialog.value = false
+    completeDialog.value = false
+    winnerDialog.value = true
+  }
   if (status === 'active' && autoRefresh.value) startAutoRefresh()
   else stopAutoRefresh()
 })
 
 watch(() => store.dataRefreshToken, async () => {
-  if (loading.value) return
+  if (loading.value || saving.value) return
   await fetchAll(true)
 })
 
@@ -1577,265 +1443,20 @@ onBeforeUnmount(() => {
   100% { transform: scale(1); opacity: 1; }
 }
 
-.winner-overlay {
-  min-height: 100vh;
-  background: linear-gradient(165deg, #f8fbff 0%, #edf4ff 44%, #dbeafe 100%);
-  overflow-y: auto;
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 40px 16px 64px;
-}
-
-.confetti-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-.confetti-piece {
-  position: absolute;
-  top: -20px;
-  animation: confetti-fall linear infinite;
-}
-
-@keyframes confetti-fall {
-  0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 1; }
-  50% { transform: translateY(50vh) rotate(360deg) translateX(15px); opacity: 0.9; }
-  100% { transform: translateY(110vh) rotate(720deg) translateX(-10px); opacity: 0; }
-}
-
-.winner-content {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 500px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-}
-
-.winner-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.trophy-bounce {
-  font-size: 84px;
-  line-height: 1;
-  display: inline-block;
-  filter: drop-shadow(0 0 20px rgba(37, 99, 235, 0.28));
-  animation: trophy-bounce 1s ease-in-out infinite alternate;
-}
-
-@keyframes trophy-bounce {
-  0% { transform: translateY(0) scale(1); }
-  100% { transform: translateY(-14px) scale(1.07); }
-}
-
-.game-over-text {
-  font-size: 2.8rem;
-  font-weight: 900;
-  color: #0f172a;
-  text-shadow: 0 0 24px rgba(37, 99, 235, 0.18);
-  margin: 8px 0 2px;
-  letter-spacing: 0;
-  animation: fade-up 0.5s ease 0s both;
-}
-
-.winner-subtitle {
-  font-size: 14px;
-}
-
-.winner-showcase {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  animation: fade-up 0.5s ease 0.15s both;
-}
-
-.glow-ring {
-  padding: 4px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #1d4ed8, #2563eb, #0ea5e9, #60a5fa);
-  animation: glow-pulse 2.2s ease-in-out infinite alternate;
-}
-
-@keyframes glow-pulse {
-  0% { box-shadow: 0 0 18px rgba(37, 99, 235, 0.22); }
-  100% { box-shadow: 0 0 44px rgba(14, 165, 233, 0.3); }
-}
-
-.winner-avatar-anim {
-  animation: avatar-pop 0.55s cubic-bezier(.34, 1.56, .64, 1) 0.1s both;
-}
-
-.winner-avatar-initial {
-  font-size: 2rem;
-  font-weight: 900;
-  color: rgba(15, 23, 42, 0.75);
-}
-
-@keyframes avatar-pop {
-  0% { transform: scale(0.5); opacity: 0; }
-  70% { transform: scale(1.1); }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.winner-name-text {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: #0f172a;
-  text-shadow: 0 2px 12px rgba(37, 99, 235, 0.16);
-  animation: fade-up 0.4s ease 0.3s both;
-}
-
-.champion-badge {
-  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
-  color: #fff;
-  font-weight: 900;
-  font-size: 12px;
-  letter-spacing: 3px;
-  padding: 5px 22px;
-  border-radius: 20px;
-  animation: fade-up 0.4s ease 0.4s both;
-}
-
-.winner-score-big {
-  font-size: 3.8rem;
-  font-weight: 900;
-  color: rgb(var(--st-primary-rgb));
-  text-shadow: 0 0 24px rgba(37, 99, 235, 0.3);
-  letter-spacing: 0;
-  line-height: 1;
-  animation: score-pop 0.6s cubic-bezier(.34, 1.56, .64, 1) 0.5s both;
-}
-
-.winner-awards {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  max-width: 100%;
-  animation: fade-up 0.4s ease 0.65s both;
-}
-
-@keyframes score-pop {
-  0% { transform: scale(0.4) translateY(16px); opacity: 0; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
-}
-
-.podium-wrap {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-  animation: fade-up 0.5s ease 0.6s both;
-}
-
-.podium-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.podium-block {
-  width: 92px;
-  border-radius: 8px 8px 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-}
-
-.podium-block-silver {
-  height: 50px;
-  border-top: 2px solid #94a3b8;
-  background: rgba(148, 163, 184, 0.14);
-}
-
-.podium-block-gold {
-  height: 76px;
-  border-top: 2px solid rgb(var(--st-primary-rgb));
-  background: rgba(var(--st-primary-rgb), 0.14);
-}
-
-.podium-block-bronze {
-  height: 36px;
-  border-top: 2px solid #b45309;
-  background: rgba(180, 83, 9, 0.12);
-}
-
-.podium-pname {
-  font-size: 11px;
-  color: rgba(var(--v-theme-on-surface), 0.72);
-  font-weight: 600;
-}
-
-.podium-pscore {
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.podium-pscore-silver {
-  color: #94a3b8;
-}
-
-.podium-pscore-bronze {
-  color: #b45309;
-}
-
-.standings-card {
-  width: 100%;
-  border: 1px solid var(--st-panel-border-strong) !important;
-  animation: fade-up 0.5s ease 0.7s both;
-}
-
-.standings-title {
-  letter-spacing: 0.12em;
-}
-
-.standing-row {
-  animation: slide-in 0.35s ease both;
-}
-
-@keyframes slide-in {
-  from { transform: translateX(-20px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-
-.standing-winner {
-  background: rgba(var(--st-primary-rgb), 0.08) !important;
-}
-
-.medal-icon {
-  font-size: 18px;
-  min-width: 24px;
-  text-align: center;
-}
-
-.winner-actions {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  justify-content: center;
-  animation: fade-up 0.4s ease 1s both;
-}
-
-@keyframes fade-up {
-  from { transform: translateY(22px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@media (max-width: 599px) {
+  .game-header > .flex-grow-1 { flex: 1 1 calc(100% - 64px); }
+  .game-header > .v-btn { margin-left: -8px; }
+  .game-actions { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; }
+  .game-actions .v-btn { min-width: 0; padding-inline: 6px; font-size: .83rem; }
+  .game-actions .refresh-tools { grid-column: 1 / -1; display: flex; justify-content: space-between; }
+  .game-actions .v-btn:only-child { grid-column: 1 / -1; }
+  .insight-card { padding: 12px; min-height: 108px; height: 100%; }
+  .insight-icon-wrap { display: none; }
+  .insight-value { font-size: 1rem; }
+  .insight-detail { font-size: .75rem; }
+  .standings-microline { flex-wrap: wrap; }
+  .standing { padding-inline: 12px !important; }
+  .standing .mr-3 { margin-right: 8px !important; }
+  .standing .rank-badge, .standing .v-chip { flex-shrink: 0; }
 }
 </style>

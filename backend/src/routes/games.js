@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const { pool } = require('../db');
-const { calculateScores } = require('../scoring');
+const { resolveBidType, calculateScores } = require('../scoring');
 const { requireUser, requireAdmin, canManageGame } = require('../middleware/auth');
 const { publishGameEvent, streamGameEvents } = require('../live-events');
 
@@ -228,7 +228,7 @@ router.post('/:id/complete', requireUser, async (req, res, next) => {
     // Find winner
     const winnerRes = await client.query(
       `SELECT player_id, current_score FROM game_players
-       WHERE game_id = $1 ORDER BY current_score DESC LIMIT 1`,
+       WHERE game_id = $1 ORDER BY current_score DESC, seat_number LIMIT 1`,
       [req.params.id]
     );
     const winner = winnerRes.rows[0];
@@ -300,7 +300,7 @@ router.post('/:id/rounds', requireUser, async (req, res, next) => {
     if (denyIfCannotManage(req, res, game)) return;
 
     const {
-      bidderId, bidAmount, bidType, trumpSuit,
+      bidderId, bidAmount, bidType: requestedType, trumpSuit,
       partnerIds, opponentIds,
       pointsWonByBiddingTeam, partnerCardsAsked, notes, isLastRound,
     } = req.body;
@@ -308,13 +308,14 @@ router.post('/:id/rounds', requireUser, async (req, res, next) => {
     if (!bidderId)                        return res.status(400).json({ error: 'bidderId is required' });
     const bid = parseInt(bidAmount, 10);
     if (isNaN(bid) || bid < 28 || bid > 56) return res.status(400).json({ error: 'bidAmount must be between 28 and 56' });
-    if (!bidType)                          return res.status(400).json({ error: 'bidType is required' });
+    if (!requestedType)                    return res.status(400).json({ error: 'bidType is required' });
     if (!Array.isArray(partnerIds))        return res.status(400).json({ error: 'partnerIds must be an array' });
     if (!Array.isArray(opponentIds))       return res.status(400).json({ error: 'opponentIds must be an array' });
 
     const pts = parseInt(pointsWonByBiddingTeam, 10);
     if (isNaN(pts) || pts < 0 || pts > 56) return res.status(400).json({ error: 'pointsWonByBiddingTeam must be 0–56' });
 
+    const bidType = resolveBidType(bid, requestedType);
     const bidWon = pts >= bid;
     const { bidderScore, partnerScoreEach, partnerTotalScore } =
       calculateScores(bid, bidType, bidWon, partnerIds.length, !!isLastRound);
@@ -437,7 +438,7 @@ router.get('/:id/leaderboard', async (req, res, next) => {
        LEFT JOIN rounds r         ON r.id = rp.round_id
        WHERE gp.game_id = $1
        GROUP BY p.id, p.name, p.avatar_color, gp.current_score, gp.final_rank
-       ORDER BY rank`,
+       ORDER BY rank, p.id`,
       [req.params.id]
     );
     res.json(result.rows);

@@ -113,7 +113,7 @@
               </v-chip>
               <v-chip
                 size="x-small"
-                color="surface-variant"
+                color="primary"
                 variant="tonal"
                 label
               >
@@ -376,7 +376,7 @@
                               {{ game.current_score >= 0 ? '+' : '' }}{{ game.current_score }}
                             </span>
                           </td>
-                          <td class="text-right">{{ game.final_rank || '—' }}</td>
+                          <td class="text-right"><PlaceMedal v-if="game.final_rank" :rank="game.final_rank" /><span v-else>—</span></td>
                           <td class="text-right">
                             <v-chip
                               :color="game.result === null ? 'grey' : game.result ? 'success' : 'error'"
@@ -453,6 +453,7 @@
 </template>
 
 <script setup>
+import PlaceMedal from '@/components/PlaceMedal.vue'
 import { computed, ref, onMounted, watch } from 'vue'
 import { playersAPI } from '@/api'
 import { useAppStore } from '@/store'
@@ -479,10 +480,10 @@ const avatarColors = [
 ]
 
 const sortOptions = [
-  { title: 'Score (High-Low)', value: 'score_desc' },
-  { title: 'Name (A-Z)', value: 'name_asc' },
-  { title: 'Wins (High-Low)', value: 'wins_desc' },
-  { title: 'Bid Win % (High-Low)', value: 'bid_desc' },
+  { title: 'Score ↓', value: 'score_desc' },
+  { title: 'Name A–Z', value: 'name_asc' },
+  { title: 'Wins ↓', value: 'wins_desc' },
+  { title: 'Bid win % ↓', value: 'bid_desc' },
 ]
 
 const activityOptions = [
@@ -664,5 +665,11 @@ watch(() => store.dataRefreshToken, async () => {
 
 .color-selected {
   box-shadow: 0 0 0 2px rgba(var(--st-primary-rgb), 0.45) !important;
+}
+@media (max-width: 599px) {
+  .player-card { padding: 14px !important; }
+  .player-card .v-btn { width: 42px; height: 42px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .stat-item { display: flex; align-items: center; justify-content: space-around; }
 }
 </style>

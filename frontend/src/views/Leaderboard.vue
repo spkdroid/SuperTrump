@@ -96,7 +96,22 @@
             Full Rankings
           </v-card-title>
           <v-card-text class="pa-0">
-            <v-table density="comfortable" class="leaderboard-table">
+            <div v-if="compact" class="rankings">
+              <details v-for="(player, idx) in players" :key="player.id">
+                <summary>
+                  <PlaceMedal :rank="idx + 1" />
+                  <b>{{ player.name }}</b>
+                  <strong :class="player.total_score < 0 ? 'text-error' : 'text-success'">
+                    {{ formatScore(player.total_score) }}
+                  </strong>
+                  <v-icon size="18">mdi-chevron-down</v-icon>
+                </summary>
+                <p>{{ player.games_played }} games · {{ player.games_won }} wins ({{ player.win_rate }}%)</p>
+                <p>{{ player.rounds_played }} rounds · {{ player.rounds_as_bidder }} bids ({{ player.bidder_success_rate }}% won)</p>
+                <p>{{ player.trophy_count || 0 }} trophies · {{ player.rank_title }} badge</p>
+              </details>
+            </div>
+            <v-table v-else density="comfortable" class="leaderboard-table">
             <thead>
               <tr>
                 <th class="text-left pl-6">#</th>
@@ -119,12 +134,7 @@
                 :class="{ 'top-row': idx === 0 }"
               >
                 <td class="pl-6">
-                  <v-icon
-                    v-if="idx < 3"
-                    :color="['secondary','grey-lighten-2','amber-darken-3'][idx]"
-                    size="18"
-                  >mdi-crown</v-icon>
-                  <span v-else class="text-medium-emphasis text-body-2">{{ idx + 1 }}</span>
+                  <PlaceMedal :rank="idx + 1" />
                 </td>
                 <td>
                   <div class="d-flex align-center gap-2 py-2">
@@ -180,9 +190,13 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
+import PlaceMedal from '@/components/PlaceMedal.vue'
+import { formatScore } from '@/utils/scoring'
+import { useDisplay } from 'vuetify'
 import { leaderboardAPI } from '@/api'
 import { useAppStore } from '@/store'
 
+const { smAndDown: compact } = useDisplay()
 const loading = ref(true)
 const players = ref([])
 const stats   = ref({})
@@ -262,5 +276,17 @@ watch(() => store.dataRefreshToken, async () => {
 
 .top-row {
   background: rgba(var(--st-primary-rgb), 0.08) !important;
+}
+.rankings details { border-top: 1px solid var(--st-border); padding: 0 16px; }
+.rankings summary { display: grid; grid-template-columns: 32px 1fr auto 18px; gap: 8px; align-items: center; padding-block: 13px; cursor: pointer; }
+.rankings summary::-webkit-details-marker { display: none; }
+.rankings [open] .v-icon { transform: rotate(180deg); }
+.rankings p { padding: 0 0 8px 40px; color: var(--st-text-muted); }
+@media (max-width: 599px) {
+  .champion-banner { padding: 16px !important; }
+  .champion-banner > div { display: grid !important; grid-template-columns: auto 1fr; gap: 12px; }
+  .champion-banner .flex-grow-1 { grid-column: 1 / -1; grid-row: 2; }
+  .champion-banner .v-avatar { width: 54px !important; height: 54px !important; }
+  .champion-banner .text-h3 { font-size: 2rem !important; line-height: 1; }
 }
 </style>

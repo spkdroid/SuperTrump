@@ -3,14 +3,15 @@
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
     max-width="680"
+    :fullscreen="xs"
     persistent
   >
-    <v-card color="surface" rounded="xl" style="display:flex; flex-direction:column; max-height:90vh; overflow:hidden;">
+    <v-card color="surface" rounded="xl" class="round-sheet">
       <v-card-title class="pa-5 pb-0 d-flex align-center">
         <v-icon :color="lastRound ? 'warning' : 'primary'" class="mr-2">mdi-plus-circle</v-icon>
-        Record Round {{ (game?.current_round ?? 0) + 1 }}
+        {{ lastRound ? 'Last Round' : 'Record Round' }} {{ (game?.current_round ?? 0) + 1 }}
         <v-chip v-if="lastRound" color="warning" size="x-small" label class="ml-2">
-          🏁 LAST ROUND
+          2× scores
         </v-chip>
         <v-spacer />
         <v-btn icon="mdi-close" variant="text" @click="$emit('update:modelValue', false)" />
@@ -18,7 +19,13 @@
 
       <!-- Stepper -->
       <v-stepper v-model="step" flat color="surface" class="bg-transparent" style="flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden;">
-        <v-stepper-header class="px-5 pt-2" style="box-shadow: none;">
+        <div v-if="xs" class="mobile-progress">
+          <span v-for="(label, i) in ['Bid', 'Teams', 'Result', 'Confirm']" :key="label"
+            :class="{ reached: i + 1 <= step }" :aria-current="i + 1 === step ? 'step' : undefined">
+            {{ i + 1 }} · {{ label }}
+          </span>
+        </div>
+        <v-stepper-header v-else class="px-5 pt-2" style="box-shadow: none;">
           <v-stepper-item :value="1" title="Bid"    :complete="step > 1" color="primary" />
           <v-divider />
           <v-stepper-item :value="2" title="Teams"  :complete="step > 2" color="primary" />
@@ -28,10 +35,13 @@
           <v-stepper-item :value="4" title="Confirm" color="primary" />
         </v-stepper-header>
 
-        <v-stepper-window style="flex:1; min-height:0; overflow-y:auto;">
+        <v-stepper-window :model-value="step" ref="stepWindow" style="flex:1; min-height:0; overflow-y:auto;">
           <!-- ── Step 1: Bid Details ──────────────────────── -->
           <v-stepper-window-item :value="1">
             <div class="pa-5">
+              <PlayOrder :players="players" :round-number="game.current_round + 1"
+                :bid-amount="form.wasUpgradedTo56 ? undefined : form.bidAmount"
+                :bidder-id="form.bidderId" class="mb-4" />
               <div class="text-subtitle-2 text-medium-emphasis mb-4">
                 Who placed the highest bid?
               </div>
@@ -82,7 +92,7 @@
                   hide-details
                 />
               </div>
-              <div class="d-flex gap-2 mb-5">
+              <div class="bid-presets mb-5">
                 <v-chip
                   v-for="b in [28,30,32,35,36,38,40,42,44,46,50,52,56]"
                   :key="b"
@@ -95,7 +105,7 @@
               </div>
 
               <!-- Bid type display + 56 toggle -->
-              <div class="d-flex align-center gap-3 mb-5">
+              <div class="d-flex align-center gap-3 mb-5 flex-wrap">
                 <v-chip
                   :color="bidTypeColor"
                   label
@@ -214,7 +224,7 @@
             <div class="pa-5">
               <!-- Bid amount editor (editable from Teams step too) -->
               <v-card color="surface-variant" rounded="lg" class="pa-3 mb-4">
-                <div class="d-flex align-center gap-2 mb-2">
+                <div class="d-flex align-center gap-2 mb-2 flex-wrap">
                   <v-icon size="16" color="primary">mdi-gavel</v-icon>
                   <span class="text-caption font-weight-bold text-primary">BID AMOUNT</span>
                   <v-spacer />
@@ -256,7 +266,7 @@
                     hide-details
                   />
                 </div>
-                <div class="d-flex gap-1 flex-wrap">
+                <div class="bid-presets">
                   <v-chip
                     v-for="b in [28,30,32,35,36,38,40,42,44,46,50,52,56]"
                     :key="b"
@@ -335,7 +345,7 @@
             <div class="pa-5">
               <!-- Bid amount editor (editable from Results step too) -->
               <v-card color="surface-variant" rounded="lg" class="pa-3 mb-4">
-                <div class="d-flex align-center gap-2 mb-2">
+                <div class="d-flex align-center gap-2 mb-2 flex-wrap">
                   <v-icon size="16" color="primary">mdi-gavel</v-icon>
                   <span class="text-caption font-weight-bold text-primary">BID AMOUNT</span>
                   <v-spacer />
@@ -377,7 +387,7 @@
                     hide-details
                   />
                 </div>
-                <div class="d-flex gap-1 flex-wrap">
+                <div class="bid-presets">
                   <v-chip
                     v-for="b in [28,30,32,35,36,38,40,42,44,46,50,52,56]"
                     :key="b"
@@ -392,7 +402,7 @@
 
               <!-- Mid-game bid change indicator -->
               <v-alert
-                v-if="isMidgameResultChange"
+                v-if="computedBidType === 'midgame_changed'"
                 color="orange"
                 variant="tonal"
                 density="compact"
@@ -444,7 +454,7 @@
                 <div class="round-intel-head">
                   <div class="d-flex align-center gap-2">
                     <v-icon color="primary" size="18">mdi-radar</v-icon>
-                    <span class="round-intel-title">Round Intel</span>
+                    <span class="round-intel-title">Round scores</span>
                   </div>
                   <v-chip :color="bidPressureColor" size="x-small" label>
                     {{ bidPressureLabel }}
@@ -505,13 +515,11 @@
           <!-- ── Step 4: Confirm / Score Preview ──────────────── -->
           <v-stepper-window-item :value="4">
             <div class="pa-5">
-              <div class="text-subtitle-2 text-medium-emphasis mb-4">Score Breakdown</div>
-
               <div class="round-intel-panel compact mb-4">
                 <div class="round-intel-head">
                   <div class="d-flex align-center gap-2">
                     <v-icon color="primary" size="18">mdi-scoreboard-outline</v-icon>
-                    <span class="round-intel-title">Impact Preview</span>
+                    <span class="round-intel-title">Score preview</span>
                   </div>
                   <v-chip :color="bidWon ? 'success' : 'error'" size="x-small" label>
                     {{ bidWon ? 'Bid made' : 'Bid missed' }}
@@ -546,11 +554,6 @@
                   <span style="font-size:20px">🏁</span>
                   <div class="text-body-2">
                     <strong>Last Round &mdash; All scores &times;2!</strong>
-                    <div class="text-caption mt-1 text-medium-emphasis">
-                      Win {{ preview?.bidderScore !== undefined && preview.bidderScore > 0 ? '+' : '' }}{{ preview?.bidderScore }}
-                      &nbsp;·&nbsp; Each partner
-                      {{ preview?.partnerScoreEach !== undefined && preview.partnerScoreEach > 0 ? '+' : '' }}{{ preview?.partnerScoreEach }}
-                    </div>
                   </div>
                 </div>
               </v-alert>
@@ -560,13 +563,11 @@
                 :color="bidWon ? 'success' : 'error'"
                 label
                 size="small"
-                class="mb-4"
+                class="mb-4 formula"
               >
-                {{ bidTypeLabel }} · Bid {{ form.bidAmount }}
-                →
-                {{ bidWon
-                  ? `WIN: Bidder +${preview?.bidderScore}, Each partner +${preview?.partnerScoreEach}`
-                  : `LOSS: Bidder ${preview?.bidderScore}, Each partner ${preview?.partnerScoreEach}` }}
+                {{ bidTypeLabel }} · Bid {{ form.bidAmount }} · {{ bidWon ? 'Won' : 'Lost' }}
+                · Bidder {{ signed(preview.bidderScore) }}
+                {{ form.partnerIds.length ? `· Each partner ${signed(preview.partnerScoreEach)}` : '· Solo' }}
               </v-chip>
 
               <!-- Score table -->
@@ -625,7 +626,7 @@
                     <td>
                       <div class="d-flex align-center gap-2 py-1">
                         <v-avatar size="24" rounded color="surface-variant">
-                          <span style="font-size:8px; font-weight:700; color:rgba(255,255,255,0.6);">
+                          <span class="st-avatar-initial-xs">
                             {{ initials(playerById(pid)?.name) }}
                           </span>
                         </v-avatar>
@@ -665,7 +666,7 @@
 
       <!-- ── Navigation ─────────────────────────────────── -->
       <v-divider />
-      <div class="pa-4 d-flex align-center">
+      <div class="pa-4 d-flex align-center round-footer">
         <v-btn v-if="step > 1" variant="text" prepend-icon="mdi-chevron-left" @click="step--">
           Back
         </v-btn>
@@ -697,12 +698,16 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useDisplay } from 'vuetify'
+import PlayOrder from '@/components/PlayOrder.vue'
 import { gamesAPI } from '@/api'
-import { getBidType, BID_TYPE_LABELS, calculateScores, SUIT_META } from '@/utils/scoring'
+import { getBidType, BID_TYPE_LABELS, calculateScores } from '@/utils/scoring'
 
 const props  = defineProps({ modelValue: Boolean, game: Object, lastRound: Boolean })
 const emit   = defineEmits(['update:modelValue', 'saved'])
 
+const { xs } = useDisplay()
+const stepWindow = ref(null)
 const step   = ref(1)
 const saving = ref(false)
 
@@ -740,11 +745,16 @@ watch(() => form.value.bidAmount, (newVal) => {
 // Any change FROM that snapshot while on/after Step 3 is a "mid-game change".
 // Going back to Step 1 or 2 clears the snapshot so Step 2 edits remain baseline.
 watch(step, (newStep) => {
-  if (newStep === 3) {
+  if (stepWindow.value) stepWindow.value.$el.scrollTop = 0
+  if (newStep === 3 && form.value.bidAmountOnEnterStep3 === null) {
     form.value.bidAmountOnEnterStep3 = form.value.bidAmount
   } else if (newStep < 3) {
     form.value.bidAmountOnEnterStep3 = null
   }
+})
+
+watch(() => form.value.bidderId, id => {
+  form.value.partnerIds = form.value.partnerIds.filter(pid => pid !== id)
 })
 
 const players   = computed(() => props.game?.players || [])
@@ -765,8 +775,7 @@ const isMidgameResultChange = computed(() =>
 )
 
 const computedBidType = computed(() => {
-  // Mid-game result-screen override takes priority over all other type detection.
-  if (isMidgameResultChange.value) return 'midgame_changed'
+  if (form.value.bidAmount !== 56 && isMidgameResultChange.value) return 'midgame_changed'
   return getBidType(form.value.bidAmount, form.value.wasUpgradedTo56)
 })
 
@@ -779,9 +788,7 @@ const bidTypeColor = computed(() => ({
 const bidWon = computed(() => form.value.pointsWon >= form.value.bidAmount)
 
 const preview = computed(() =>
-  form.value.partnerIds.length >= 0
-    ? calculateScores(form.value.bidAmount, computedBidType.value, bidWon.value, form.value.partnerIds.length, props.lastRound)
-    : null
+  calculateScores(form.value.bidAmount, computedBidType.value, bidWon.value, form.value.partnerIds.length, props.lastRound)
 )
 
 const pointMargin = computed(() => scoreNumber(form.value.pointsWon) - scoreNumber(form.value.bidAmount))
@@ -798,6 +805,7 @@ const bidPressureColor = computed(() => {
 })
 
 const bidPressureLabel = computed(() => {
+  if (pointMargin.value === 0) return 'Exact bid'
   if (bidWon.value) return `${signed(pointMargin.value)} over bid`
   const needed = Math.max(0, scoreNumber(form.value.bidAmount) - scoreNumber(form.value.pointsWon))
   return `${needed} needed`
@@ -812,11 +820,11 @@ const roundIntelCards = computed(() => [
     color: bidPressureColor.value,
   },
   {
-    key: 'margin',
-    label: 'Margin',
-    value: signed(pointMargin.value),
-    icon: pointMargin.value >= 0 ? 'mdi-trending-up' : 'mdi-trending-down',
-    color: pointMargin.value >= 0 ? 'success' : 'error',
+    key: 'partner',
+    label: 'Each partner',
+    value: form.value.partnerIds.length ? signed(preview.value.partnerScoreEach) : '—',
+    icon: 'mdi-handshake',
+    color: bidWon.value ? 'success' : 'error',
   },
   {
     key: 'bidder-impact',
@@ -902,9 +910,11 @@ function togglePartner(id) {
 }
 
 const canProceed = computed(() => {
-  if (step.value === 1) return !!form.value.bidderId && form.value.bidAmount >= 28
+  const { bidAmount, pointsWon } = form.value
+  if (!Number.isInteger(bidAmount) || bidAmount < 28 || bidAmount > 56) return false
+  if (step.value === 1) return !!form.value.bidderId
   if (step.value === 2) return true   // partners optional (bidder can go solo)
-  if (step.value === 3) return form.value.pointsWon >= 0
+  if (step.value === 3) return Number.isInteger(pointsWon) && pointsWon >= 0 && pointsWon <= 56
   return true
 })
 
@@ -1142,5 +1152,39 @@ async function saveRound() {
 }
 .pc-check {
   position: absolute; top: 3px; right: 3px;
+}
+.round-sheet { display: flex; flex-direction: column; max-height: 90dvh; overflow: hidden; }
+.round-footer { padding-bottom: max(16px, env(safe-area-inset-bottom)) !important; }
+.bid-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.bid-presets .v-chip { min-height: 32px; min-width: 36px; justify-content: center; font-size: .8rem; }
+.player-chip { min-width: 0; overflow-wrap: anywhere; }
+.formula { white-space: normal; height: auto; padding-block: 8px; line-height: 1.5; }
+.cards-table > div { width: 100%; max-width: 58px; }
+.mini-card { background: #fff; }
+.mini-card.pc-selected { background: #deebff; }
+.mobile-progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 14px 10px;
+  font-size: .75rem;
+  font-weight: bold;
+  text-align: center;
+}
+.mobile-progress span { padding-bottom: 6px; border-bottom: 3px solid var(--st-border); }
+.mobile-progress .reached { color: rgb(var(--v-theme-primary)); border-color: currentColor; }
+@media (max-width: 599px) {
+  .round-sheet { height: 100dvh; max-height: 100dvh; border-radius: 0 !important; }
+  .round-sheet .v-card-title { padding-top: 6px !important; }
+  .round-sheet :deep(.v-stepper-window) { margin: 0; }
+  .round-sheet :deep(.v-window-item > .pa-5) { padding: 12px 14px !important; }
+  .round-sheet .v-btn { min-height: 40px; }
+  .round-sheet .v-slider { min-width: 0; }
+  .round-sheet .v-slider + .v-text-field { flex: 0 0 76px; }
+  .score-preview-table :is(td,th) { padding-inline: 6px !important; }
+  .bid-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); }
+  .bid-presets .v-chip { min-height: 38px; }
+  .round-sheet .cursor-pointer { min-height: 36px; font-size: .8rem; }
+  .round-intel-head { flex-wrap: wrap; }
 }
 </style>

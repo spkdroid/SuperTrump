@@ -31,20 +31,21 @@ How do you play:
 
 Once the cards are dealt and the bid is finalized and the bidder asks for one or two cards, then everyone knows whether you are on the bidding team or the opposite team. You should play accordingly. If you are part of the bidding team, try to help your bidding partner to get the trick and get the points. Generally it is a good idea to get all the trumps out early, so if you have a Jack in another suit, it won’t get cut. If you are in the opposite team, you need to give as little points as possible if you think that the bidding team is going to get that trick. Observation, listening (what cards did the bidder ask for), memory (what high cards have already gone and what are still left), watching for what cards people play which will give a clue as to whether that person likely is part of the bidding team or not, etc are some of the key things to remember.
 
-Points Scoring:
-General rule is if you lose, you get double the negative points. Bidder gets 50% of the bidding points and partners share the remaining 50% whether win or lose.
+Deal and play order in the scorekeeper
 
-Bid 36 and won- Bidder gets 18 and partners divide the other 18
-Bid 36 and lost- Bidder gets -36 and partners divide the other -36
-40 or above (Honors) get double the normal points
-40 and win – Bidder gets 40 and partners divide the other 40
-40 and lose- Bidder gets -80 and partners divide the other -80
-56 to start with – Quadruple whatever the normal score is
-56 and won- Bidder gets 112 and partners divide the other 112
-56 and lost- Bidder gets -224 and partners divide the other -224
-Changing your bid to 56 in the middle of the game with at least 2 cards in your hand (anyone in bidding team can do this) – Triple the normal points
-Initial bid 40 and changed to 56 before the end of the game
-Bidder gets 84 points and partners divide the other 84
-Changed the Bid to 56 and lost
-Bidder gets -168 and partners divide the other -168
+Select players clockwise around the table. Seat 1 deals the first round. Start with the seat after the dealer and continue clockwise until everyone has six cards. The first recipient starts bidding and normally leads the first trick. An opening bid of 40 or more gives the bidder the lead. Play clockwise from the leader. Each trick winner leads the following trick. Move the deal one seat clockwise after each round.
 
+Points scoring
+
+The bidding team wins when it collects at least its bid. Each partner scores individually. Opponents score zero. Last Round doubles all scores.
+
+| Bid | Bidder win | Bidder loss | Each partner win | Each partner loss |
+|---|---:|---:|---:|---:|
+| 28–39 | +bid | −bid | +half bid | −half bid |
+| 40–55 or a changed bid below 56 | +bid | −2 × bid | +half bid | −half bid |
+| Opening 56 | +112 | −224 | +56 | −28 |
+| Mid-game upgrade to 56 | +84 | −168 | +28 | −28 |
+
+Round half bids down before applying the sign. Any bidding team member can upgrade to 56 with at least two cards left in hand.
+
+The top three places earn gold, silver and bronze medals. Tied players share their place. For example, two players tied for second each earn silver and the next player is fourth.

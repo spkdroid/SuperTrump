@@ -1,9 +1,6 @@
-import { createApp } from 'vue'
+import { createApp, defineAsyncComponent } from 'vue'
 import { createPinia } from 'pinia'
 import { createVuetify } from 'vuetify'
-import * as components from 'vuetify/components'
-import * as directives from 'vuetify/directives'
-import VueApexCharts from 'vue3-apexcharts'
 import router from './router'
 import App from './App.vue'
 
@@ -12,8 +9,6 @@ import '@mdi/font/css/materialdesignicons.css'
 import './styles/theme.css'
 
 const vuetify = createVuetify({
-  components,
-  directives,
   icons: { defaultSet: 'mdi' },
   theme: {
     defaultTheme: 'supertrump-light',
@@ -68,5 +63,5 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 app.use(vuetify)
-app.use(VueApexCharts)
+app.component('apexchart', defineAsyncComponent(() => import('vue3-apexcharts')))
 app.mount('#app')
