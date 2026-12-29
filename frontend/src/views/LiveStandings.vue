@@ -2,7 +2,7 @@
   <v-container fluid class="pa-6 st-live-container">
     <div class="st-page-shell">
       <div class="st-header-row align-start gap-3 flex-wrap">
-        <v-btn icon="mdi-arrow-left" variant="text" @click="$router.push('/games')" />
+        <v-btn icon="mdi-arrow-left" aria-label="Back to games" variant="text" @click="$router.push('/games')" />
         <div class="flex-grow-1">
           <div class="d-flex align-center gap-2 flex-wrap">
             <h1 class="st-page-title st-live-title">Live Standings</h1>
@@ -33,7 +33,7 @@
             {{ autoRefresh ? 'Auto refresh' : 'Refresh off' }}
           </v-btn>
           <v-btn
-            icon="mdi-refresh"
+            icon="mdi-refresh" aria-label="Refresh scores"
             size="small"
             variant="text"
             color="primary"
@@ -53,7 +53,7 @@
           <v-icon color="secondary" class="mr-2">mdi-trophy</v-icon>
           Standings
           <v-spacer />
-          <v-chip size="small" color="surface-variant" label>
+          <v-chip size="small" color="primary" label>
             {{ leaderboard.length }} players
           </v-chip>
         </v-card-title>
@@ -71,11 +71,6 @@
             >
               <div class="rank-badge mr-3" :class="`rank-${entry.rank}`">
                 <PlaceMedal v-if="entry.final_rank" :rank="entry.final_rank" />
-                <v-icon
-                  v-else-if="entry.rank <= 3"
-                  :color="['secondary', 'grey-lighten-2', 'amber-darken-3'][entry.rank - 1]"
-                  size="18"
-                >mdi-crown</v-icon>
                 <span v-else class="text-caption font-weight-bold text-medium-emphasis">
                   {{ entry.rank }}
                 </span>
@@ -114,21 +109,17 @@
                   </v-chip>
                 </div>
                 <div class="st-player-meta">
-                  {{ entry.rounds_played }} rounds played · {{ entry.times_bidder }} times bid
+                  {{ entry.rounds_played }} {{ entry.rounds_played === 1 ? 'round' : 'rounds' }} ·
+                  {{ entry.times_bidder }} {{ entry.times_bidder === 1 ? 'bid' : 'bids' }}
                   <span v-if="entry.times_bidder > 0">
-                    ({{ Math.round((entry.bids_won / entry.times_bidder) * 100) }}% win rate)
+                    ({{ Math.round((entry.bids_won / entry.times_bidder) * 100) }}% won)
                   </span>
                 </div>
               </div>
 
-              <v-chip
-                :color="entry.current_score >= 0 ? 'success' : 'error'"
-                size="small"
-                label
-                class="font-weight-black st-score-chip"
-              >
+              <strong class="points" :class="{ 'text-error': entry.current_score < 0 }">
                 {{ entry.current_score >= 0 ? '+' : '' }}{{ entry.current_score }}
-              </v-chip>
+              </strong>
             </div>
           </transition-group>
 
@@ -313,14 +304,7 @@ onUnmounted(() => {
   line-height: 1.4;
 }
 
-.st-score-chip {
-  min-width: 76px;
-  min-height: 36px;
-  justify-content: center;
-  font-size: 1rem;
-  letter-spacing: 0;
-  padding-inline: 12px;
-}
+.points { font-size: 1.2rem; margin-left: 8px; }
 
 .standings-shift-move {
   transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -367,6 +351,7 @@ onUnmounted(() => {
 }
 
 .rank-badge {
+  flex-shrink: 0;
   width: 34px;
   height: 34px;
   border-radius: 12px;
@@ -376,55 +361,16 @@ onUnmounted(() => {
 }
 
 @media (max-width: 600px) {
-  .st-live-container {
-    padding: 14px !important;
-  }
-
-  .st-header-row {
-    margin-bottom: 14px;
-    gap: 10px;
-  }
-
-  .st-live-title {
-    font-size: clamp(1.55rem, 1.22rem + 1.6vw, 1.95rem);
-  }
-
-  .st-live-subtitle {
-    font-size: 1rem;
-  }
-
-  .st-live-control-btn {
-    min-height: 44px;
-    font-weight: 700;
-  }
-
-  .standings-row {
-    align-items: flex-start;
-  }
-
-  .rank-badge {
-    width: 36px;
-    height: 36px;
-  }
-
-  .st-avatar-initial-md {
-    font-size: 13px;
-  }
-
-  .st-player-name {
-    font-size: 1.08rem;
-  }
-
-  .st-player-meta {
-    margin-top: 4px;
-    font-size: 0.98rem;
-  }
-
-  .st-score-chip {
-    min-width: 84px;
-    min-height: 40px;
-    font-size: 1.06rem;
-  }
+  .st-header-row > .flex-grow-1 { flex: 1 1 calc(100% - 64px); }
+  .st-header-row > .v-btn { margin-left: -8px; }
+  .st-live-subtitle { font-size: .84rem; }
+  .st-live-title { font-size: 1.45rem; }
+  .st-live-control-btn { min-height: 44px; }
+  .standings-row { padding-inline: 12px !important; }
+  .standings-row .mr-3 { margin-right: 8px !important; }
+  .rank-badge { width: 26px; height: 28px; }
+  .st-player-meta { font-size: .8rem; }
+  .points { font-size: 1.1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

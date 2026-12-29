@@ -68,104 +68,34 @@
         <div class="text-h6">No players match your filters</div>
       </div>
 
-      <!-- Player Grid -->
-      <v-row v-else>
-        <v-col
-          v-for="player in filteredPlayers"
-          :key="player.id"
-          cols="12" sm="6" md="4" lg="3"
-        >
-          <v-card
-            color="surface"
-            rounded="xl"
-            elevation="0"
-            class="player-card st-panel st-lift pa-5"
-          >
-            <!-- Avatar + Actions -->
-            <div class="d-flex align-start justify-space-between mb-4">
-              <v-avatar :color="player.avatar_color" size="56" rounded="xl">
-                <span class="st-avatar-initial-lg text-h6">
-                  {{ initials(player.name) }}
-                </span>
-              </v-avatar>
-              <div class="d-flex align-center player-actions">
-                <v-btn icon="mdi-chart-box-outline" size="small" variant="text" color="info" class="player-action-btn"
-                  @click="openAnalytics(player)" />
-                <v-btn icon="mdi-pencil" size="small" variant="text" color="primary" class="player-action-btn"
-                  @click="openEdit(player)" />
-                <v-btn v-if="store.isAdmin" icon="mdi-delete" size="small" variant="text" color="error" class="player-action-btn"
-                  @click="confirmDelete(player)" />
-              </div>
+      <ul v-else class="roster st-panel">
+        <li v-for="player in filteredPlayers" :key="player.id">
+          <div class="identity">
+            <v-avatar :color="player.avatar_color" size="38">
+              <span class="st-avatar-initial-lg">{{ initials(player.name) }}</span>
+            </v-avatar>
+            <div>
+              <b>{{ player.name }}</b>
+              <small v-if="player.games_played">#{{ player.rank }} · {{ player.rank_title }} · {{ player.trophy_count }} trophies</small>
+              <small v-else>No completed games</small>
             </div>
-
-            <!-- Name + Score -->
-            <div class="text-subtitle-1 font-weight-bold mb-1">{{ player.name }}</div>
-            <div class="d-flex flex-wrap gap-2 mb-3">
-              <v-chip
-                v-if="player.rank_title"
-                :color="player.badge_color || 'primary'"
-                size="x-small"
-                variant="tonal"
-                label
-                :prepend-icon="player.badge_icon || 'mdi-trophy-outline'"
-              >
-                {{ player.rank_title }} · {{ player.trophy_count || 0 }} trophies
-              </v-chip>
-              <v-chip
-                size="x-small"
-                color="primary"
-                variant="tonal"
-                label
-              >
-                Rank #{{ player.rank || filteredPlayers.indexOf(player) + 1 }}
-              </v-chip>
-            </div>
-            <v-chip
-              :color="player.total_score >= 0 ? 'success' : 'error'"
-              size="small"
-              label
-              variant="tonal"
-              class="mb-4"
-            >
-              Total: {{ player.total_score >= 0 ? '+' : '' }}{{ player.total_score }}
-            </v-chip>
-
-            <!-- Stats Grid -->
-            <div class="stats-grid">
-              <div class="stat-item">
-                <div class="text-h6 font-weight-bold text-primary">{{ player.games_played }}</div>
-                <div class="text-caption text-medium-emphasis">Games</div>
-              </div>
-              <div class="stat-item">
-                <div class="text-h6 font-weight-bold text-secondary">{{ player.games_won }}</div>
-                <div class="text-caption text-medium-emphasis">Wins</div>
-              </div>
-              <div class="stat-item">
-                <div class="text-h6 font-weight-bold text-info">{{ player.rounds_as_bidder }}</div>
-                <div class="text-caption text-medium-emphasis">As Bidder</div>
-              </div>
-              <div class="stat-item">
-                <div class="text-h6 font-weight-bold text-warning">{{ bidRate(player) }}%</div>
-                <div class="text-caption text-medium-emphasis">Bid Win%</div>
-              </div>
-            </div>
-
-            <!-- Win-rate bar -->
-            <v-progress-linear
-              :model-value="winRate(player)"
-              color="primary"
-              bg-color="surface-variant"
-              rounded
-              height="5"
-              class="mt-4"
-            />
-            <div class="d-flex justify-space-between mt-1">
-              <span class="text-caption text-medium-emphasis">Win rate</span>
-              <span class="text-caption text-primary font-weight-medium">{{ winRate(player) }}%</span>
-            </div>
-          </v-card>
-        </v-col>
-      </v-row>
+          </div>
+          <dl v-if="player.games_played">
+            <div><dt>Games</dt><dd>{{ player.games_played }}</dd></div>
+            <div><dt>Wins</dt><dd>{{ player.games_won }} ({{ winRate(player) }}%)</dd></div>
+            <div><dt>Bids</dt><dd>{{ player.rounds_as_bidder }}</dd></div>
+            <div><dt>Bids won</dt><dd>{{ bidRate(player) }}%</dd></div>
+            <div><dt>Score</dt><dd>{{ formatScore(player.total_score) }}</dd></div>
+          </dl>
+          <div class="actions">
+            <v-btn icon="mdi-chart-box-outline" :aria-label="'Statistics for ' + player.name" variant="text" color="primary"
+              @click="openAnalytics(player)" />
+            <v-btn icon="mdi-pencil" :aria-label="'Edit ' + player.name" variant="text" @click="openEdit(player)" />
+            <v-btn v-if="store.isAdmin" icon="mdi-delete-outline" :aria-label="'Delete ' + player.name" variant="text"
+              color="error" @click="confirmDelete(player)" />
+          </div>
+        </li>
+      </ul>
 
       <!-- ── Create / Edit Dialog ────────────────────────────── -->
       <v-dialog v-model="formDialog" max-width="440" persistent>
@@ -453,6 +383,7 @@
 </template>
 
 <script setup>
+import { formatScore } from '@/utils/scoring'
 import PlaceMedal from '@/components/PlaceMedal.vue'
 import { computed, ref, onMounted, watch } from 'vue'
 import { playersAPI } from '@/api'
@@ -611,17 +542,32 @@ watch(() => store.dataRefreshToken, async () => {
 
 <style scoped>
 
-.player-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+.roster li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(410px, 46%) auto;
+  align-items: center;
+  padding: 14px 20px;
+  gap: 12px;
 }
-
-.player-actions {
-  gap: 4px;
+.roster li + li { border-top: 1px solid var(--st-border); }
+.identity, .actions { display: flex; align-items: center; }
+.identity { gap: 12px; }
+.identity b, .identity small { display: block; }
+.identity small, dt { font-size: .81rem; color: var(--st-text-muted); }
+.actions { grid-column: 3; }
+.actions .v-btn { width: 42px; height: 44px; font-size: .84rem; }
+.roster dl { display: flex; justify-content: space-between; gap: 6px; text-align: right; }
+.roster dd { margin-top: 3px; font-size: .93rem; font-weight: 600; }
+@media (max-width: 859px) {
+  .roster li { grid-template-columns: 1fr auto; padding: 14px; }
+  .roster dl { grid-area: 2 / 1 / auto / -1; text-align: left; }
+  .roster dt { font-size: .75rem; }
+  .roster dd { font-size: .82rem; }
+  .actions { grid-column: 2; }
 }
-
-.player-action-btn {
-  min-width: 34px;
-  min-height: 34px;
+@media (max-width: 439px) {
+  .identity .v-avatar { display: none; }
+  .actions .v-btn { width: 38px; }
 }
 
 .players-search {
@@ -632,20 +578,6 @@ watch(() => store.dataRefreshToken, async () => {
 .players-select {
   flex: 0 1 220px;
   min-width: 180px;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 9px;
-  text-align: center;
-}
-
-.stat-item {
-  padding: 8px 4px;
-  background: var(--st-bg-soft);
-  border: 1px solid var(--st-panel-border);
-  border-radius: 10px;
 }
 
 .player-preview {
@@ -674,12 +606,5 @@ watch(() => store.dataRefreshToken, async () => {
 
 .color-selected {
   box-shadow: 0 0 0 2px rgba(var(--st-primary-rgb), 0.45) !important;
-}
-@media (max-width: 599px) {
-  .player-card { padding: 14px !important; }
-  .player-card .v-btn { width: 42px; height: 42px; }
-  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .stat-item { display: flex; align-items: center; justify-content: space-around; }
-  .player-actions { gap: 6px; }
 }
 </style>

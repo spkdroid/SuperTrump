@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 205">
+  <defs>
+    <g id="card">
+      <rect x="1" y="1" width="101" height="150" rx="8" fill="#fffdf3" stroke="#163e32" stroke-width="1.5"/>
+      <rect x="6" y="6" width="91" height="140" rx="5" stroke="#bd9551" fill="none" stroke-width=".8"/>
+    </g>
+    <path id="heart" d="M0 21C-4 15-23 3-23-9Q-22-28-5-20L0-14 5-20Q22-28 23-9C23 3 4 15 0 21Z"/>
+    <path id="spade" d="M0-28C-7-18-24-9-24 3A13 13 0 0 0-3 14Q-4 22-11 26H11Q4 22 3 14A13 13 0 0 0 24 3C24-9 7-18 0-28Z"/>
+    <g id="ace">
+      <text x="18" y="27" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="bold">A</text>
+    </g>
+    <pattern id="lattice" patternUnits="userSpaceOnUse" width="10" height="14">
+      <rect width="10" height="14" fill="#962f34"/>
+      <path d="M5 0L10 7 5 14 0 7Z" fill="none" stroke="#f4dcaa" stroke-width=".8"/>
+      <circle cx="5" cy="7" r="1" fill="#f4dcaa"/>
+    </pattern>
+  </defs>
+  <g transform="translate(33 34) rotate(-26 51 76)">
+    <use href="#card"/>
+    <rect x="7" y="7" width="89" height="138" rx="4" fill="url(#lattice)"/>
+  </g>
+  <g transform="translate(63 16) rotate(-5 51 76)" fill="#b12d31">
+    <use href="#card"/><use href="#ace"/>
+    <use href="#heart" transform="translate(18 37) scale(.28)"/>
+    <use href="#heart" transform="translate(51 76)"/>
+  </g>
+  <g transform="translate(96 25) rotate(16 51 76)" fill="#143d33">
+    <use href="#card"/>
+    <use href="#ace"/><use href="#ace" transform="rotate(180 51.5 76)"/>
+    <use href="#spade" transform="translate(18 38) scale(.28)"/>
+    <use href="#spade" transform="translate(85 114) scale(-.28)"/>
+    <path d="M51 37 82 76 51 115 20 76Z" stroke="#bf9554" fill="none"/>
+    <use href="#spade" transform="translate(51 76) scale(.87)"/>
+    <use href="#spade" transform="translate(51 76) scale(.34)" fill="#dfbc78"/>
+  </g>
+</svg>

@@ -8,7 +8,7 @@
       <template v-else-if="game">
         <!-- ── Header ───────────────────────────────────────── -->
         <div class="game-header st-header-row align-start gap-3 flex-wrap">
-          <v-btn icon="mdi-arrow-left" variant="text" @click="$router.push('/games')" />
+          <v-btn icon="mdi-arrow-left" aria-label="Back to games" variant="text" @click="$router.push('/games')" />
           <div class="flex-grow-1">
             <div class="d-flex align-center gap-2 flex-wrap">
               <h1 class="st-page-title">{{ game.name }}</h1>
@@ -21,7 +21,7 @@
               </v-chip>
             </div>
             <p class="st-page-subtitle">
-              {{ game.num_players }} players · {{ rounds.length }} rounds played ·
+              {{ game.num_players }} players · {{ rounds.length }} {{ rounds.length === 1 ? 'round' : 'rounds' }} played ·
               Started {{ fmtDate(game.created_at) }} · Owner {{ game.owner_username || 'admin' }}
             </p>
           </div>
@@ -41,16 +41,6 @@
                 {{ autoRefresh ? 'Auto refresh' : 'Refresh off' }}
               </v-btn>
               <v-btn
-                :color="soundEnabled ? 'success' : 'grey'"
-                :variant="soundEnabled ? 'tonal' : 'outlined'"
-                size="small"
-                rounded="pill"
-                :prepend-icon="soundEnabled ? 'mdi-volume-high' : 'mdi-volume-off'"
-                @click="toggleSound"
-              >
-                {{ soundEnabled ? 'Sound on' : 'Sound off' }}
-              </v-btn>
-              <v-btn
                 icon="mdi-refresh"
                 size="small"
                 variant="text"
@@ -62,7 +52,7 @@
             </div>
             <v-btn
               v-if="game.status === 'active'"
-              color="info"
+              color="primary"
               variant="tonal"
               prepend-icon="mdi-scoreboard"
               rounded="lg"
@@ -81,7 +71,8 @@
             </v-btn>
             <v-btn
               v-if="game.status === 'active' && canManageGame"
-              color="warning"
+              color="primary"
+              variant="outlined"
               prepend-icon="mdi-flag-triangle"
               rounded="lg"
               @click="openAddRound(true)"
@@ -90,8 +81,8 @@
             </v-btn>
             <v-btn
               v-if="game.status === 'active' && canManageGame"
-              color="secondary"
-              variant="outlined"
+              color="error"
+              variant="text"
               prepend-icon="mdi-flag-checkered"
               rounded="lg"
               @click="completeDialog = true"
@@ -159,32 +150,6 @@
         </v-card>
 
         <PlayOrder v-if="game.status === 'active'" :players="game.players" :round-number="game.current_round + 1" class="mb-5" />
-        <v-row v-if="rounds.length && gameInsights.length" class="mb-4 game-insight-grid">
-          <v-col
-            v-for="insight in gameInsights"
-            :key="insight.key"
-            cols="6"
-            lg="3"
-          >
-            <v-card
-              color="surface"
-              rounded="xl"
-              elevation="0"
-              class="st-panel st-lift insight-card"
-              :class="`insight-${insight.tone}`"
-            >
-              <div class="insight-icon-wrap">
-                <v-icon :color="insight.color" size="22">{{ insight.icon }}</v-icon>
-              </div>
-              <div class="insight-body">
-                <div class="insight-label">{{ insight.label }}</div>
-                <div class="insight-value">{{ insight.value }}</div>
-                <div class="insight-detail">{{ insight.detail }}</div>
-              </div>
-            </v-card>
-          </v-col>
-        </v-row>
-
       <!-- ── Leaderboard + Chart ──────────────────────────── -->
       <v-row class="mb-4">
         <!-- Live Leaderboard -->
@@ -265,14 +230,9 @@
 
                 <!-- Score -->
                 <div class="text-right">
-                  <v-chip
-                    :color="entry.current_score >= 0 ? 'success' : 'error'"
-                    size="small"
-                    label
-                    class="font-weight-black"
-                  >
-                    {{ entry.current_score >= 0 ? '+' : '' }}{{ entry.current_score }}
-                  </v-chip>
+                  <strong class="points" :class="{ 'text-error': entry.current_score < 0 }">
+                    {{ signed(entry.current_score) }}
+                  </strong>
                 </div>
               </div>
               <div v-if="!leaderboard.length" class="text-center pa-8 text-medium-emphasis">
@@ -306,6 +266,13 @@
           </v-card>
         </v-col>
       </v-row>
+
+        <dl v-if="rounds.length" class="game-summary st-panel mb-5">
+          <div v-for="insight in gameInsights" :key="insight.key">
+            <dt>{{ insight.label }}</dt>
+            <dd><b>{{ insight.value }}</b>{{ insight.detail }}</dd>
+          </div>
+        </dl>
 
         <!-- ── Round History ───────────────────────────────── -->
         <v-row v-if="rounds.length" class="mb-4">
@@ -612,7 +579,7 @@
     </v-dialog>
 
     <GameResults v-if="game" v-model="winnerDialog" :game="game" :leaderboard="leaderboard"
-      :awards="winnerAwards" :stats="completedSummaryStats" :achievements="gameAwards" />
+      :stats="completedSummaryStats" :achievements="gameAwards" />
   </v-container>
 </template>
 
@@ -626,7 +593,7 @@ import { parsePartnerCards } from '@/utils/cards'
 import GameResults from '@/components/GameResults.vue'
 import PlaceMedal from '@/components/PlaceMedal.vue'
 import PlayOrder from '@/components/PlayOrder.vue'
-import { playTapSound, soundEnabled, toggleSound } from '@/utils/sound'
+import { playTapSound, soundEnabled } from '@/utils/sound'
 import PartnerCardFace from '@/components/PartnerCardFace.vue'
 import RoundEntry   from '@/components/RoundEntry.vue'
 import RoundHistory from '@/components/RoundHistory.vue'
@@ -909,16 +876,13 @@ const gameInsights = computed(() => {
   return [
     {
       key: 'race',
-      label: game.value.status === 'completed' ? 'First place' : 'Race leader',
+      label: game.value.status === 'completed' ? 'First place' : 'Leader',
       value: leader.value ? leader.value.player_name : 'Ready',
       detail: rounds.value.length
         ? margin === 0
           ? `Tied at ${signed(scoreNumber(leader.value?.current_score))}`
           : `${runnerUp.value?.player_name || 'Field'} is ${margin} back`
         : 'Play the first round to start the chase',
-      icon: 'mdi-podium-gold',
-      color: 'secondary',
-      tone: 'race',
     },
     {
       key: 'bid-health',
@@ -927,9 +891,6 @@ const gameInsights = computed(() => {
       detail: bidStats.value.total
         ? `${bidStats.value.won} won, ${bidStats.value.lost} lost`
         : 'Wins and losses appear here',
-      icon: 'mdi-target-variant',
-      color: bidStats.value.rate >= 50 ? 'success' : 'error',
-      tone: 'bid',
     },
     {
       key: 'stakes',
@@ -938,9 +899,6 @@ const gameInsights = computed(() => {
       detail: highBid
         ? `High bid ${highBid.bid_amount} by ${highBid.bidder_name}`
         : 'Bid range opens at 28',
-      icon: 'mdi-gavel',
-      color: 'warning',
-      tone: 'stakes',
     },
     {
       key: 'swing',
@@ -949,9 +907,6 @@ const gameInsights = computed(() => {
       detail: swing
         ? `${swing.playerName}, round ${swing.roundNumber}`
         : 'Largest score movement shows here',
-      icon: 'mdi-lightning-bolt',
-      color: swing && swing.score < 0 ? 'error' : 'info',
-      tone: 'swing',
     },
   ]
 })
@@ -1018,21 +973,6 @@ const gameAwards = computed(() => {
   }
 
   return awards.slice(0, 4)
-})
-
-const winnerAwards = computed(() => {
-  if (!leader.value) return []
-  const matched = gameAwards.value.filter(award => award.playerName === leader.value.player_name)
-  return matched.length
-    ? matched
-    : [{
-      key: 'table-champion',
-      title: 'Table Champion',
-      playerName: leader.value.player_name,
-      detail: 'Finished on top',
-      icon: 'mdi-crown',
-      color: 'secondary',
-    }]
 })
 
 function scoreNumber(value) {
@@ -1351,62 +1291,14 @@ onBeforeUnmount(() => {
   background: rgba(var(--st-primary-rgb), 0.08);
 }
 
-.game-insight-grid .v-col {
-  display: flex;
-}
-
-.insight-card {
-  width: 100%;
-  min-height: 124px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
-  border-left: 4px solid rgba(var(--st-primary-rgb), 0.4) !important;
-}
-
-.insight-race { border-left-color: rgb(var(--st-secondary-rgb)) !important; }
-.insight-bid { border-left-color: #31A24C !important; }
-.insight-stakes { border-left-color: #F0A202 !important; }
-.insight-swing { border-left-color: #1877F2 !important; }
-
-.insight-icon-wrap {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: rgba(var(--st-primary-rgb), 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.insight-body {
-  min-width: 0;
-}
-
-.insight-label {
-  font-size: 11px;
-  line-height: 1.2;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: var(--st-text-muted);
-}
-
-.insight-value {
-  margin-top: 5px;
-  font-size: 1.15rem;
-  line-height: 1.2;
-  font-weight: 900;
-  color: rgb(var(--v-theme-on-surface));
-  overflow-wrap: anywhere;
-}
-
-.insight-detail {
-  margin-top: 4px;
-  font-size: 0.78rem;
-  line-height: 1.35;
-  color: var(--st-text-muted);
+.game-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.game-summary div { padding: 16px; }
+.game-summary dt, .game-summary dd { font-size: .82rem; color: var(--st-text-muted); }
+.game-summary b { display: block; font-size: 1.1rem; color: var(--st-text); margin: 3px 0; }
+.standing { border-top: 1px solid var(--st-border); }
+.standing .points { font-size: 1.15rem; }
+@media (max-width: 799px) {
+  .game-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .completed-summary {
@@ -1798,10 +1690,6 @@ onBeforeUnmount(() => {
   .game-actions .v-btn { min-width: 0; padding-inline: 6px; font-size: .83rem; }
   .game-actions .refresh-tools { grid-column: 1 / -1; display: flex; justify-content: space-between; }
   .game-actions .v-btn:only-child { grid-column: 1 / -1; }
-  .insight-card { padding: 12px; min-height: 108px; height: 100%; }
-  .insight-icon-wrap { display: none; }
-  .insight-value { font-size: 1rem; }
-  .insight-detail { font-size: .75rem; }
   .standings-microline { flex-wrap: wrap; }
   .standing { padding-inline: 12px !important; }
   .standing .mr-3 { margin-right: 8px !important; }

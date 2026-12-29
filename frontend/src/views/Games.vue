@@ -10,18 +10,16 @@
           </p>
         </div>
         <v-spacer />
-        <div class="game-tools d-flex align-center gap-2 flex-wrap">
-          <v-btn-toggle v-model="filter" mandatory density="compact" rounded="lg" color="primary" class="games-filter-toggle">
-            <v-btn value="all" size="small">All</v-btn>
-            <v-btn value="active" size="small">Active</v-btn>
-            <v-btn value="completed" size="small">Completed</v-btn>
-          </v-btn-toggle>
-          <v-btn color="primary" prepend-icon="mdi-plus" rounded="lg" @click="createDialog = true">
-            New Game
-          </v-btn>
-        </div>
+        <v-btn color="primary" prepend-icon="mdi-plus" rounded="lg" @click="createDialog = true">
+          New Game
+        </v-btn>
       </div>
 
+      <v-btn-toggle v-model="filter" mandatory density="comfortable" rounded="lg" color="primary" class="games-filter-toggle mb-4">
+        <v-btn value="all" size="small">All</v-btn>
+        <v-btn value="active" size="small">Active</v-btn>
+        <v-btn value="completed" size="small">Completed</v-btn>
+      </v-btn-toggle>
       <div class="d-flex align-center flex-wrap gap-3 mb-4">
         <v-text-field
           v-model="search"
@@ -64,8 +62,8 @@
 
       <div v-else-if="!filteredGames.length" class="text-center py-16 text-medium-emphasis">
         <v-icon size="72" class="mb-4 opacity-30">mdi-cards-outline</v-icon>
-        <div class="text-h6">No games found</div>
-        <v-btn class="mt-4" color="primary" rounded="lg" @click="createDialog = true">
+        <div class="text-h6">{{ games.length ? "No games match these filters" : "No games yet" }}</div>
+        <v-btn v-if="!games.length" class="mt-4" color="primary" rounded="lg" @click="createDialog = true">
           Create First Game
         </v-btn>
       </div>
@@ -76,143 +74,33 @@
           :key="game.id"
           cols="12" sm="6" lg="4"
         >
-          <v-card
-            color="surface"
-            rounded="xl"
-            elevation="0"
-            class="game-card st-panel st-lift st-clickable"
-            @click="$router.push(`/games/${game.id}`)"
-          >
-          <!-- Card Header -->
-          <div class="pa-5 pb-3 d-flex align-start">
-            <div class="flex-grow-1">
-              <div class="d-flex align-center gap-2 mb-1">
-                <span class="text-subtitle-1 font-weight-bold">{{ game.name }}</span>
-                <v-chip
-                  :color="game.status === 'active' ? 'success' : 'grey'"
-                  size="x-small"
-                  :prepend-icon="game.status === 'active' ? 'mdi-circle' : 'mdi-check-circle'"
-                  label
-                >
-                  {{ game.status === 'active' ? 'LIVE' : 'DONE' }}
-                </v-chip>
+          <article class="game-card st-panel">
+            <header>
+              <div>
+                <small>{{ game.status === 'active' ? 'In play' : 'Completed' }} · {{ fmtDate(game.created_at) }}</small>
+                <h2><router-link :to="'/games/' + game.id">{{ game.name }}</router-link></h2>
+                <small>{{ game.num_players }} players · Round {{ game.current_round }} · {{ game.owner_username || 'admin' }}</small>
               </div>
-              <div class="text-caption text-medium-emphasis">
-                {{ game.num_players }} players · Round {{ game.current_round }} ·
-                {{ fmtDate(game.created_at) }} · Owner {{ game.owner_username || 'admin' }}
-              </div>
-            </div>
-            <v-btn
-              v-if="store.isAdmin"
-              icon="mdi-delete-outline"
-              size="x-small"
-              variant="text"
-              color="error"
-              @click.stop="confirmDelete(game)"
-            />
-          </div>
-
-          <!-- Score bar – top 3 players -->
-          <div class="px-5 pb-3">
-            <div
-              v-for="(player, idx) in topOf(game.players)"
-              :key="player.id"
-              class="d-flex align-center mb-2"
-            >
-              <PlaceMedal v-if="player.final_rank" :rank="player.final_rank" class="mr-2" />
-              <v-icon v-else
-                :color="['secondary','grey-lighten-2','amber-darken-3'][idx]"
-                size="14"
-                class="mr-2"
-              >
-                {{ idx === 0 ? 'mdi-crown' : 'mdi-minus' }}
-              </v-icon>
-              <v-avatar :color="player.avatar_color" size="20" class="mr-2">
-                <span class="st-avatar-initial-xs">
-                  {{ initials(player.name) }}
-                </span>
-              </v-avatar>
-              <span class="text-caption flex-grow-1">{{ player.name }}</span>
-              <v-chip
-                :color="player.current_score >= 0 ? 'success' : 'error'"
-                size="x-small"
-                label
-              >
-                {{ player.current_score >= 0 ? '+' : '' }}{{ player.current_score }}
-              </v-chip>
-            </div>
-          </div>
-
-          <!-- Avatar row -->
-          <v-divider />
-          <div class="pa-4 d-flex align-center flex-wrap game-footer">
-            <div class="d-flex">
-              <v-avatar
-                v-for="p in (game.players || []).slice(0, 5)"
-                :key="p.id"
-                :color="p.avatar_color"
-                size="28"
-                class="ml-n2 st-stack-avatar"
-              >
-                <span class="st-avatar-initial-sm">
-                  {{ initials(p.name) }}
-                </span>
-              </v-avatar>
-              <v-avatar
-                v-if="(game.players || []).length > 5"
-                color="surface-variant"
-                size="28"
-                class="ml-n2 st-stack-avatar"
-              >
-                <span class="st-avatar-initial-sm">+{{ game.players.length - 5 }}</span>
-              </v-avatar>
-            </div>
-            <v-spacer />
-            <v-chip
-              v-if="!canManage(game)"
-              size="x-small"
-              label
-              color="surface-variant"
-              class="mr-2"
-            >
-              View Only
-            </v-chip>
-            <v-btn
-              v-if="game.status === 'active'"
-              color="info"
-              size="small"
-              variant="text"
-              rounded="lg"
-              class="mr-2"
-              prepend-icon="mdi-trophy"
-              @click.stop="$router.push(`/games/${game.id}/standings-live`)"
-            >
-              Live Standings
-            </v-btn>
-            <v-btn
-              :color="game.status === 'active' ? 'primary' : 'grey'"
-              size="small"
-              variant="tonal"
-              rounded="lg"
-              append-icon="mdi-chevron-right"
-              @click.stop="$router.push(`/games/${game.id}`)"
-            >
-              {{ game.status === 'active' ? 'Play' : 'View' }}
-            </v-btn>
-            <v-btn
-              v-if="game.status === 'active'"
-              class="ml-2"
-              color="info"
-              size="small"
-              variant="outlined"
-              rounded="lg"
-              prepend-icon="mdi-television-play"
-              @click.stop="$router.push(`/games/${game.id}/live`)"
-            >
-              Live
-            </v-btn>
-          </div>
-          </v-card>
+              <v-btn v-if="store.isAdmin" icon="mdi-delete-outline" :aria-label="'Delete ' + game.name"
+                variant="text" color="error" size="small" @click="confirmDelete(game)" />
+            </header>
+            <ol>
+              <li v-for="player in topOf(game.players)" :key="player.id">
+                <PlaceMedal v-if="player.final_rank" :rank="player.final_rank" />
+                {{ player.name }}
+                <strong :class="{ 'text-error': player.current_score < 0 }">{{ formatScore(player.current_score) }}</strong>
+              </li>
+            </ol>
+            <footer>
+              <template v-if="game.status === 'active'">
+                <v-btn color="primary" size="small" variant="text" :to="'/games/' + game.id + '/standings-live'">Standings</v-btn>
+                <v-btn color="primary" size="small" variant="text" :to="'/games/' + game.id + '/live'">Live scores</v-btn>
+              </template>
+              <v-btn color="primary" size="small" rounded="lg" :to="'/games/' + game.id">
+                {{ game.status !== 'active' ? 'Results' : canManage(game) ? 'Play' : 'View' }}
+              </v-btn>
+            </footer>
+          </article>
         </v-col>
       </v-row>
 
@@ -223,7 +111,7 @@
           <v-icon color="primary" class="mr-2">mdi-cards-outline</v-icon>
           Create New Game
           <v-spacer />
-          <v-btn icon="mdi-close" variant="text" @click="createDialog = false" />
+          <v-btn icon="mdi-close" aria-label="Close new game" variant="text" @click="createDialog = false" />
         </v-card-title>
         <v-divider />
         <v-card-text class="pa-5">
@@ -293,9 +181,6 @@
             class="text-caption text-error mt-2">
             Minimum 3 players required.
           </div>
-          <div v-if="newGame.playerIds.length >= 3" class="text-caption text-medium-emphasis mt-2">
-            No upper player limit.
-          </div>
         </v-card-text>
         <v-divider />
         <v-card-actions class="pa-4">
@@ -337,6 +222,7 @@
 </template>
 
 <script setup>
+import { formatScore } from '@/utils/scoring'
 import { ref, computed, onMounted, watch } from 'vue'
 import { gamesAPI, playersAPI } from '@/api'
 import { useAppStore } from '@/store'
@@ -373,15 +259,15 @@ function moveSeat(index, offset) {
 }
 
 const sortOptions = [
-  { title: 'Most Recent', value: 'recent' },
-  { title: 'Oldest First', value: 'oldest' },
+  { title: 'Recent', value: 'recent' },
+  { title: 'Oldest', value: 'oldest' },
   { title: 'Name (A-Z)', value: 'name_asc' },
   { title: 'Players ↓', value: 'players_desc' },
 ]
 
 const ownershipOptions = [
   { title: 'All Games', value: 'all' },
-  { title: 'Managed by Me', value: 'mine' },
+  { title: 'Mine', value: 'mine' },
   { title: 'View Only', value: 'shared' },
 ]
 
@@ -492,24 +378,30 @@ watch(() => store.dataRefreshToken, async () => {
   min-width: 180px;
 }
 
-.game-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  overflow: hidden;
+.game-card { position: relative; display: flex; flex-direction: column; height: 100%; }
+.game-card header { display: flex; justify-content: space-between; padding: 18px; }
+.game-card small { color: var(--st-text-muted); }
+.game-card h2 { font: bold 1.45rem var(--st-font-display); margin-block: 5px; }
+.game-card a { color: inherit; text-decoration: none; }
+.game-card h2 a::after { content: ''; position: absolute; inset: 0; }
+.game-card .v-btn { position: relative; z-index: 1; }
+.game-card h2 a:hover { text-decoration: underline; }
+.game-card ol { flex: 1; }
+.game-card li, .game-card footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--st-border);
+  padding: 10px 18px;
+  font-size: .92rem;
 }
-
-.game-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--st-hover-shadow);
-}
+.game-card strong, .game-card footer > :last-child { margin-left: auto; }
+.game-card footer { padding: 12px; }
+.game-card footer .v-btn { padding-inline: 9px; }
 .seats { background: var(--st-soft-fill); border-radius: 12px; padding: 6px 10px; }
 .seats li { display: flex; align-items: center; gap: 8px; font-size: .9rem; overflow-wrap: anywhere; }
 .seats strong { color: rgb(var(--v-theme-primary)); min-width: 20px; }
-.game-footer { row-gap: 10px; }
 @media (max-width: 599px) {
-  .game-tools { width: 100%; }
-  .game-footer { padding: 12px !important; }
-  .game-footer > .v-btn { padding-inline: 10px; }
-  .game-tools > .v-btn { order: -1; width: 100%; }
   .games-filter-toggle { width: 100%; }
   .games-filter-toggle .v-btn { flex: 1; }
 }

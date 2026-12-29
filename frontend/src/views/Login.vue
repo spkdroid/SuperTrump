@@ -6,9 +6,9 @@
           <div class="brand-icon-wrap mb-3">
             <img src="/logo/jester-192.jpg" alt="Super Trump logo" class="brand-logo-img" />
           </div>
-          <h1 class="st-page-title mb-1">Welcome to Super Trump</h1>
+          <h1 class="st-page-title mb-1">Super Trump</h1>
           <p class="st-page-subtitle mb-0">
-            Enter a username to continue. Your session will stay active on this device.
+            Enter your username to open the scorebook.
           </p>
         </div>
 
@@ -19,7 +19,7 @@
             <v-text-field
               v-model="username"
               label="Username"
-              placeholder="e.g. rahul"
+              autocomplete="username"
               variant="outlined"
               color="primary"
               density="comfortable"
@@ -44,7 +44,7 @@
           </v-form>
 
           <div class="text-caption text-medium-emphasis mt-3">
-            Tip: Use username <strong>admin</strong> for admin permissions.
+            You’ll stay signed in on this device.
           </div>
         </v-card-text>
       </v-card>
@@ -86,6 +86,7 @@ async function submitLogin() {
 <style scoped>
 .login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -99,26 +100,6 @@ async function submitLogin() {
   overflow: hidden;
 }
 
-.login-hero {
-  background: linear-gradient(160deg, rgba(var(--st-primary-rgb), 0.08), rgba(var(--st-secondary-rgb), 0.06));
-}
-
-.brand-icon-wrap {
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: rgba(var(--st-primary-rgb), 0.12);
-  box-shadow: 0 8px 14px rgba(var(--st-primary-rgb), 0.18);
-  overflow: hidden;
-}
-
-.brand-logo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+.login-hero { display: grid; justify-items: center; text-align: center; }
+.brand-logo-img { display: block; width: 64px; border-radius: 50%; }
 </style>

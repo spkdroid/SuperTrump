@@ -5,7 +5,7 @@
       <div class="st-header-row">
         <div>
           <h1 class="st-page-title">Leaderboard</h1>
-          <p class="st-page-subtitle">All-time player rankings and performance trends</p>
+          <p class="st-page-subtitle">All-time rankings by trophies, then total score</p>
         </div>
       </div>
 
@@ -14,104 +14,37 @@
       </div>
 
       <template v-else>
-        <!-- Champion Banner -->
-        <v-card
-          v-if="players.length"
-          color="surface-variant"
-          rounded="xl"
-          elevation="0"
-          class="mb-6 pa-6 champion-banner st-panel st-panel-strong"
-        >
-          <div class="d-flex align-center gap-5 flex-wrap">
-            <v-avatar :color="players[0].avatar_color" size="80" rounded="xl">
-              <span class="st-avatar-initial-lg text-h5 font-weight-black">
-                {{ initials(players[0].name) }}
-              </span>
-            </v-avatar>
-            <div class="flex-grow-1">
-              <div class="d-flex align-center gap-2 mb-1 flex-wrap">
-                <v-icon color="secondary" size="28">mdi-crown</v-icon>
-                <span class="text-h5 font-weight-black text-secondary">{{ players[0].name }}</span>
-                <v-chip color="secondary" size="small" label>Champion</v-chip>
-                <v-chip
-                  v-if="players[0].rank_title"
-                  :color="players[0].badge_color || 'primary'"
-                  size="small"
-                  label
-                  variant="tonal"
-                  :prepend-icon="players[0].badge_icon || 'mdi-trophy-outline'"
-                >
-                  {{ players[0].rank_title }} · {{ players[0].trophy_count || 0 }} trophies
-                </v-chip>
-              </div>
-              <div class="text-medium-emphasis text-body-2">
-                {{ players[0].games_played }} games · {{ players[0].win_rate }}% win rate ·
-                {{ players[0].rounds_as_bidder }} bids ({{ players[0].bidder_success_rate }}% success)
-              </div>
-            </div>
-            <div class="text-right">
-              <div class="text-h3 font-weight-black text-secondary">
-                {{ players[0].total_score >= 0 ? '+' : '' }}{{ players[0].total_score }}
-              </div>
-              <div class="text-caption text-medium-emphasis">Total Score</div>
-            </div>
+        <dl class="summary st-panel mb-4">
+          <div v-for="stat in statCards" :key="stat.label">
+            <dt>{{ stat.label }}</dt>
+            <dd>{{ stat.value }}</dd>
           </div>
-        </v-card>
-
-        <!-- Stats Row -->
-        <v-row class="mb-4">
-          <v-col v-for="s in statCards" :key="s.label" cols="6" md="3">
-            <v-card color="surface" rounded="xl" elevation="0" class="pa-4 text-center st-panel st-lift">
-              <div class="text-h5 font-weight-black" :class="s.textClass">{{ s.value }}</div>
-              <div class="text-caption text-medium-emphasis mt-1">{{ s.label }}</div>
-            </v-card>
-          </v-col>
-        </v-row>
-
-        <!-- Score Chart -->
-        <v-card color="surface" rounded="xl" elevation="0" class="mb-4 st-panel">
-          <v-card-title class="pa-5 pb-3 d-flex align-center">
-            <v-icon color="info" class="mr-2">mdi-chart-bar</v-icon>
-            Overall Score Comparison
-          </v-card-title>
-          <v-card-text>
-            <apexchart
-              v-if="players.length"
-              type="bar"
-              height="260"
-              :options="barOptions"
-              :series="barSeries"
-            />
-            <div v-else class="text-center py-8 text-medium-emphasis">
-              <v-icon size="42" class="mb-2 opacity-30">mdi-chart-bar</v-icon>
-              <div>Score comparison appears after the first game.</div>
-            </div>
-          </v-card-text>
-        </v-card>
+        </dl>
 
         <!-- Rankings Table -->
         <v-card color="surface" rounded="xl" elevation="0" class="st-panel">
           <v-card-title class="pa-5 pb-3 d-flex align-center">
             <v-icon color="primary" class="mr-2">mdi-format-list-numbered</v-icon>
-            Full Rankings
+            Rankings
           </v-card-title>
           <v-card-text class="pa-0">
-            <div v-if="compact" class="rankings">
-              <details v-for="(player, idx) in players" :key="player.id">
+            <div v-if="compact && players.length" class="rankings">
+              <details v-for="player in players" :key="player.id">
                 <summary>
-                  <PlaceMedal :rank="idx + 1" />
+                  <PlaceMedal :rank="player.rank" />
                   <b>{{ player.name }}</b>
                   <strong :class="player.total_score < 0 ? 'text-error' : 'text-success'">
                     {{ formatScore(player.total_score) }}
                   </strong>
                   <v-icon size="18">mdi-chevron-down</v-icon>
                 </summary>
-                <p>{{ player.games_played }} games · {{ player.games_won }} wins ({{ player.win_rate }}%)</p>
+                <p>{{ player.games_played }} {{ player.games_played === 1 ? 'game' : 'games' }} ·
+                  {{ player.games_won }} {{ player.games_won === 1 ? 'win' : 'wins' }} ({{ Number(player.win_rate) }}%)</p>
                 <p>{{ player.rounds_played }} rounds · {{ player.rounds_as_bidder }} bids ({{ player.bidder_success_rate }}% won)</p>
                 <p>{{ player.trophy_count || 0 }} trophies · {{ player.rank_title }} badge</p>
               </details>
             </div>
-            <v-table v-else density="comfortable" class="leaderboard-table">
+            <v-table v-else-if="players.length" density="comfortable" class="leaderboard-table">
             <thead>
               <tr>
                 <th class="text-left pl-6">#</th>
@@ -134,7 +67,7 @@
                 :class="{ 'top-row': idx === 0 }"
               >
                 <td class="pl-6">
-                  <PlaceMedal :rank="idx + 1" />
+                  <PlaceMedal :rank="player.rank" />
                 </td>
                 <td>
                   <div class="d-flex align-center gap-2 py-2">
@@ -179,8 +112,23 @@
           </v-table>
             <div v-if="!players.length" class="text-center pa-12 text-medium-emphasis">
               <v-icon size="64" class="mb-4 opacity-30">mdi-trophy-outline</v-icon>
-              <div>No ranking data yet. Play some games!</div>
+              <div>Finish a game to see the rankings.</div>
             </div>
+          </v-card-text>
+        </v-card>
+        <!-- Score Chart -->
+        <v-card color="surface" rounded="xl" elevation="0" v-if="players.length" class="mt-4 st-panel">
+          <v-card-title class="pa-5 pb-3 d-flex align-center">
+            <v-icon color="info" class="mr-2">mdi-chart-bar</v-icon>
+            Overall Score Comparison
+          </v-card-title>
+          <v-card-text>
+            <apexchart
+              type="bar"
+              height="260"
+              :options="barOptions"
+              :series="barSeries"
+            />
           </v-card-text>
         </v-card>
       </template>
@@ -205,10 +153,10 @@ const store   = useAppStore()
 function initials(n = '') { return n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() }
 
 const statCards = computed(() => [
-  { label: 'Players',       value: stats.value.total_players   ?? 0,  textClass: 'text-primary'   },
-  { label: 'Games Played',  value: stats.value.total_games      ?? 0,  textClass: 'text-info'      },
-  { label: 'Rounds',        value: stats.value.total_rounds     ?? 0,  textClass: 'text-warning'   },
-  { label: 'Avg Bid',       value: stats.value.avg_bid ? Number(stats.value.avg_bid).toFixed(1) : '—', textClass: 'text-secondary' },
+  { label: 'Players',       value: stats.value.total_players   ?? 0 },
+  { label: 'Games',  value: stats.value.total_games      ?? 0 },
+  { label: 'Rounds',        value: stats.value.total_rounds     ?? 0 },
+  { label: 'Avg Bid',       value: stats.value.avg_bid ? Number(stats.value.avg_bid).toFixed(1) : '—' },
 ])
 
 const barSeries  = computed(() => [{
@@ -219,13 +167,14 @@ const barSeries  = computed(() => [{
 const barOptions = computed(() => ({
   chart:  { background: 'transparent', toolbar: { show: false } },
   theme:  { mode: 'light' },
-  colors: players.value.map(p => p.avatar_color),
+  colors: ['#22765f'],
+  dataLabels: { enabled: false },
   xaxis:  { categories: players.value.map(p => p.name), labels: { style: { colors: '#64748B' } } },
   yaxis:  { labels: { style: { colors: '#64748B' }, formatter: v => (v >= 0 ? `+${v}` : `${v}`) } },
   grid:   { borderColor: '#DCE6F2' },
   plotOptions: {
     bar: {
-      distributed: true,
+      distributed: false,
       borderRadius: 6,
       columnWidth: '55%',
     },
@@ -241,7 +190,7 @@ onMounted(async () => {
       leaderboardAPI.overall(),
       leaderboardAPI.stats(),
     ])
-    players.value = lRes.data
+    players.value = lRes.data.filter(player => player.games_played > 0)
     stats.value   = sRes.data
   } finally { loading.value = false }
 })
@@ -252,19 +201,20 @@ watch(() => store.dataRefreshToken, async () => {
     leaderboardAPI.overall(),
     leaderboardAPI.stats(),
   ])
-  players.value = lRes.data
+  players.value = lRes.data.filter(player => player.games_played > 0)
   stats.value   = sRes.data
 }, { flush: 'post' })
 </script>
 
 <style scoped>
-.champion-banner {
-  background: linear-gradient(135deg, rgba(var(--st-primary-rgb), 0.08) 0%, rgba(var(--st-secondary-rgb), 0.08) 100%) !important;
-}
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: 16px; text-align: center; }
+.summary div + div { border-left: 1px solid var(--st-border); }
+dt { color: var(--st-text-muted); font-size: .8rem; }
+dd { font-size: 1.3rem; font-weight: bold; }
 
 .leaderboard-table thead tr th {
   background: rgba(var(--st-primary-rgb), 0.06) !important;
-  color: #64748B !important;
+  color: var(--st-text-muted) !important;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -282,11 +232,4 @@ watch(() => store.dataRefreshToken, async () => {
 .rankings summary::-webkit-details-marker { display: none; }
 .rankings [open] .v-icon { transform: rotate(180deg); }
 .rankings p { padding: 0 0 8px 40px; color: var(--st-text-muted); }
-@media (max-width: 599px) {
-  .champion-banner { padding: 16px !important; }
-  .champion-banner > div { display: grid !important; grid-template-columns: auto 1fr; gap: 12px; }
-  .champion-banner .flex-grow-1 { grid-column: 1 / -1; grid-row: 2; }
-  .champion-banner .v-avatar { width: 54px !important; height: 54px !important; }
-  .champion-banner .text-h3 { font-size: 2rem !important; line-height: 1; }
-}
 </style>

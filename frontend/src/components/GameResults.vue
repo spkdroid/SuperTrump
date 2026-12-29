@@ -1,38 +1,29 @@
 <template>
   <v-dialog v-model="open" fullscreen transition="fade-transition" aria-label="Game results">
     <div class="winner-overlay">
-      <div class="confetti" aria-hidden="true">
+      <div v-if="celebrating" class="confetti" aria-hidden="true">
         <i v-for="(style, i) in confetti" :key="i" :style="style" />
       </div>
       <div class="winner-content">
         <header>
           <v-btn icon="mdi-close" aria-label="Close results" variant="text" @click="open = false" />
-          <p>{{ game.name }}</p>
-          <h1>Congratulations!</h1>
+          <h1>{{ game.name }}</h1>
+          <p>Final results</p>
         </header>
-        <div class="stage">
-          <div class="sideline" aria-hidden="true">
-            <svg viewBox="0 0 64 36" fill="none">
-              <path d="M2 18Q32 -15 62 18Q32 51 2 18Z" fill="#bd5729" stroke="#ffe1a1" stroke-width="2" />
-              <path d="M4 19Q32 29 60 19Q32 47 4 19Z" fill="#85341b" />
-              <path d="M13 9Q18 18 13 27M51 9Q46 18 51 27" stroke="white" stroke-width="4" />
-              <path d="M21 16H43M25 12V20M32 12V20M39 12V20" stroke="white" stroke-width="2.5" stroke-linecap="round" />
-            </svg>
-          </div>
-          <CheerDancer />
+        <div class="stage" :class="{ celebrating }">
+          <CheerDancer v-if="celebrating" />
           <div>
-            <div class="cup" aria-hidden="true">🏆</div>
-            <small>{{ champions.length > 1 ? 'Champions' : 'Champion' }}</small>
+            <v-icon aria-hidden="true" size="42" class="cup">mdi-trophy-outline</v-icon>
+            <small>{{ champions.length > 1 ? 'Joint winners' : 'Winner' }}</small>
             <h2 v-for="player in champions" :key="player.player_id">{{ player.player_name }}</h2>
             <strong v-if="champions.length">{{ formatScore(champions[0].current_score) }}</strong>
           </div>
-          <CheerDancer mirror />
+          <CheerDancer v-if="celebrating" mirror />
         </div>
-        <div v-if="champions.length === 1 && awards.length" class="awards">
-          <span v-for="award in awards" :key="award.key">
-            <v-icon size="16">{{ award.icon }}</v-icon> {{ award.title }}
-          </span>
-        </div>
+        <v-btn size="small" variant="outlined" rounded="lg" :aria-pressed="celebrating"
+          @click="celebrating = !celebrating">
+          {{ celebrating ? 'Hide celebration' : 'Play celebration' }}
+        </v-btn>
         <div class="podium">
           <div v-for="place in podium" :key="place.rank" class="pedestal" :class="'place-' + place.rank">
             <PlaceMedal :rank="place.rank" label />
@@ -78,7 +69,7 @@
 </template>
 
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { formatScore } from '@/utils/scoring'
 import { playWinnerSound } from '@/utils/sound'
 import CheerDancer from './CheerDancer.vue'
@@ -88,20 +79,21 @@ const open = defineModel({ type: Boolean })
 const props = defineProps({
   game: { type: Object, required: true },
   leaderboard: { type: Array, required: true },
-  awards: { type: Array, default: () => [] },
   stats: { type: Array, default: () => [] },
   achievements: { type: Array, default: () => [] },
 })
 const atRank = rank => props.leaderboard.filter(p => Number(p.final_rank || p.rank) === rank)
 const champions = computed(() => atRank(1))
 const podium = computed(() => [2, 1, 3].map(rank => ({ rank, players: atRank(rank) })).filter(p => p.players.length))
-watch(open, visible => { if (visible) playWinnerSound() })
+const celebrating = ref(false)
+watch(open, () => { celebrating.value = false })
+watch(celebrating, visible => { if (visible) playWinnerSound() })
 
 const confetti = Array.from({ length: 54 }, (_, i) => ({
   left: (i * 17 + 7) % 100 + '%',
   animationDelay: (i * .13) % 1.7 + 's',
   animationDuration: 2 + (i * .19) % 1.3 + 's',
-  background: ['#ffe79b', '#7acaff', '#ff6a96', '#56edcc'][i % 4],
+  background: ['#ffe09a', '#fffaf0', '#bc6a57', '#84c7ac'][i % 4],
 }))
 </script>
 
@@ -111,68 +103,45 @@ const confetti = Array.from({ length: 54 }, (_, i) => ({
   overflow-y: auto;
   height: 100%;
   padding: 20px 14px max(28px, env(safe-area-inset-bottom));
-  background: radial-gradient(ellipse at 50% 20%, #23498e, #101e45 56%, #08122d);
+  background: #103e35;
   color: #fff;
 }
-.winner-content { position: relative; margin: 0 auto; max-width: 500px; text-align: center; overflow-wrap: anywhere; }
+.winner-content { position: relative; margin: 0 auto; max-width: 580px; text-align: center; overflow-wrap: anywhere; }
 header { position: relative; padding: 4px 42px; }
 header .v-btn { position: absolute; right: 0; top: 0; }
-header p, small { display: block; color: #c3d8ff; }
-h1 { font: 700 clamp(1.15rem, 5.4vw, 2.4rem)/1.25 var(--st-font-display); color: #ffe29c; }
-.stage {
-  position: relative;
-  isolation: isolate;
+header p, small { display: block; color: #c0d7ce; }
+h1 { font-size: 1.05rem; }
+.stage { margin: 18px 0; }
+.stage.celebrating {
   display: grid;
-  grid-template-columns: 31% minmax(0, 1fr) 31%;
+  grid-template-columns: 30% minmax(0, 1fr) 30%;
   align-items: center;
-  margin-block: 20px 16px;
-  padding-bottom: 22px;
 }
-.stage .dancer { align-self: end; }
-.sideline {
-  position: absolute;
-  z-index: -1;
-  inset: auto 0 0;
-  height: 23%;
-  display: grid;
-  place-items: end center;
-  background: linear-gradient(180deg, transparent, #08635899 50%, #0a5349);
-  border-radius: 0 0 12px 12px;
-}
-.sideline::before {
-  content: '';
-  position: absolute;
-  inset: auto 0 8px;
-  height: 6px;
-  background: repeating-linear-gradient(90deg, #c3fff67a 0 2px, transparent 2px 5%);
-  border-bottom: 2px solid #c3fff67a;
-}
-.sideline svg { position: relative; width: 40px; transform: rotate(-18deg); }
-.stage h2 { margin-inline: 14%; font-size: clamp(1rem, 4vw, 1.6rem); line-height: 1.2; }
-.stage strong { font-size: 2rem; color: #ffe29c; }
-.cup { font-size: clamp(3rem, 13vw, 5rem); line-height: 1.3; filter: drop-shadow(0 0 22px #ffcf6455); }
-.awards, footer, .podium { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
-.awards { font-size: .8rem; color: #c9e1ff; }
+.stage h2 { font: bold clamp(2rem, 7vw, 3rem)/1.1 var(--st-font-display); margin-block: 5px; }
+.celebrating h2 { font-size: clamp(1.1rem, 4vw, 1.6rem); }
+.stage strong { font-size: 1.6rem; }
+.stage strong, .cup { color: #ffde91; }
+.cup { margin-bottom: 6px; }
+footer, .podium { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 .podium { flex-wrap: nowrap; align-items: stretch; margin-block: 24px 18px; gap: 6px; }
 .pedestal {
   flex: 1; min-width: 0; padding: 10px 4px;
-  background: linear-gradient(180deg, color-mix(in srgb, currentColor 20%, transparent), #ffffff08);
+  background: #ffffff09;
   border-top: 3px solid; border-radius: 12px 12px 0 0; font-size: clamp(.8rem, 3.5vw, 1rem);
 }
 .pedestal div { margin-block: 6px; color: white; line-height: 1.25; font-weight: bold; }
 .place-1 { color: #ffe083; padding-bottom: 40px; }
 .place-2 { color: #dfeaff; margin-top: 16px; padding-bottom: 24px; }
 .place-3 { color: #ffb588; margin-top: 30px; }
-section { background: #ffffff0c; border: 1px solid #ffffff30; border-radius: 18px; padding: 14px; text-align: left; }
-h3 { font-size: .8rem; color: #c3d8ff; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+section { background: #ffffff0c; border: 1px solid #ffffff30; border-radius: 12px; padding: 14px; text-align: left; }
+h3 { font-size: .8rem; color: #c0d7ce; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
 .standing-row { display: grid; align-items: center; grid-template-columns: 32px 1fr auto; padding: 7px 0; border-top: 1px solid #ffffff15; }
 footer { margin-top: 18px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .confetti i { position: absolute; top: -12px; width: 6px; height: 10px; }
 @media (prefers-reduced-motion: no-preference) {
   .confetti i { animation: fall linear both; }
-  .pedestal { animation: rise .55s ease-out both; }
 }
 @keyframes fall { to { transform: translateY(110vh) rotate(620deg); opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+
 </style>

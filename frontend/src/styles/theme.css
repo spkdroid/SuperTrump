@@ -1,105 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-/*
-  Super Trump Design Standard
-  - Palette: crisp social-dashboard blue with accessible dark mode
-  - Layout: consistent page shell width and spacing rhythm
-  - Surfaces: calmer borders, softer shadows, less visual noise
-  - Typography: expressive headings with a readable UI body face
-*/
 :root {
-  --st-font-sans: 'Manrope', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
-  --st-font-display: 'Space Grotesk', 'Manrope', 'Segoe UI Variable Text', sans-serif;
-  --st-primary-rgb: 23, 110, 243;
-  --st-primary-dark-rgb: 20, 95, 219;
-  --st-secondary-rgb: 22, 163, 74;
-
-  --st-bg: #f3f6fb;
-  --st-bg-soft: #f8fbff;
-  --st-surface: #ffffff;
-  --st-surface-elevated: #fbfdff;
-  --st-text: #162033;
-  --st-text-muted: #5c667a;
-  --st-border: #dbe3ee;
-  --st-border-strong: #c8d4e2;
-  --st-panel-border: #dbe3ee;
-  --st-panel-border-strong: #c8d4e2;
-  --st-soft-fill: rgba(var(--st-primary-rgb), 0.06);
-  --st-soft-fill-strong: rgba(var(--st-primary-rgb), 0.1);
-  --st-avatar-initial: rgba(22, 32, 51, 0.82);
-  --st-page-shell-bg: rgba(255, 255, 255, 0.58);
-  --st-topbar-bg: rgba(255, 255, 255, 0.84);
-  --st-drawer-bg: rgba(255, 255, 255, 0.92);
-  --st-elevated-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 30px rgba(15, 23, 42, 0.06);
-  --st-hover-shadow: 0 18px 34px rgba(15, 23, 42, 0.12);
-
-  --st-radius-card: 14px;
-  --st-radius-control: 10px;
+  --st-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --st-font-display: Georgia, "Times New Roman", serif;
+  --st-page-width: 1140px;
+  --st-primary-rgb: 18, 97, 78;
+  --st-primary-dark-rgb: 12, 69, 57;
+  --st-secondary-rgb: 136, 97, 33;
+  --st-bg: #f6f5f0;
+  --st-bg-soft: #f6f7f3;
+  --st-surface: white;
+  --st-surface-elevated: #fff;
+  --st-text: #182d29;
+  --st-text-muted: #56655f;
+  --st-border: #dddfd7;
+  --st-border-strong: #c6cdc4;
+  --st-panel-border: var(--st-border);
+  --st-panel-border-strong: var(--st-border-strong);
+  --st-soft-fill: rgba(var(--st-primary-rgb), .06);
+  --st-soft-fill-strong: rgba(var(--st-primary-rgb), .10);
+  --st-avatar-initial: #152521;
+  --st-elevated-shadow: 0 2px 4px #16241e08;
+  --st-hover-shadow: 0 3px 10px #16241e0d;
+  --st-radius-card: 12px;
+  --st-radius-control: 8px;
   --st-shadow-panel: var(--st-elevated-shadow);
 }
 
 html[data-theme='dark'] {
-  --st-bg: #0b1220;
-  --st-bg-soft: #111a2e;
-  --st-surface: #111a2e;
-  --st-surface-elevated: #18233a;
-  --st-text: #e7edf8;
-  --st-text-muted: #a8b4c7;
-  --st-border: #27324a;
-  --st-border-strong: #33415e;
-  --st-panel-border: #27324a;
-  --st-panel-border-strong: #33415e;
-  --st-soft-fill: rgba(110, 168, 255, 0.12);
-  --st-soft-fill-strong: rgba(110, 168, 255, 0.18);
-  --st-avatar-initial: rgba(231, 237, 248, 0.9);
-  --st-page-shell-bg: rgba(17, 26, 46, 0.72);
-  --st-topbar-bg: rgba(11, 18, 32, 0.82);
-  --st-drawer-bg: rgba(11, 18, 32, 0.9);
-  --st-elevated-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 18px 40px rgba(0, 0, 0, 0.24);
-  --st-hover-shadow: 0 20px 38px rgba(0, 0, 0, 0.3);
+  --st-primary-rgb: 140, 220, 193;
+  --st-primary-dark-rgb: 104, 194, 164;
+  --st-secondary-rgb: 234, 198, 132;
+  --st-bg: #101a18;
+  --st-bg-soft: #21332e;
+  --st-surface: #192622;
+  --st-surface-elevated: #21332e;
+  --st-text: #f3f3e9;
+  --st-text-muted: #b3c2b9;
+  --st-border: #31453e;
+  --st-border-strong: #475d54;
+  --st-soft-fill: rgba(var(--st-primary-rgb), .09);
+  --st-soft-fill-strong: rgba(var(--st-primary-rgb), .16);
   color-scheme: dark;
 }
 
-html,
-body,
-#app {
-  min-height: 100%;
-}
-
-body {
+html, body, #app { min-height: 100%; }
+body, .v-application {
   font-family: var(--st-font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--st-text);
-  background:
-    radial-gradient(circle at 14% 0%, rgba(var(--st-primary-rgb), 0.11) 0%, transparent 34%),
-    radial-gradient(circle at 86% 6%, rgba(var(--st-secondary-rgb), 0.08) 0%, transparent 30%),
-    var(--st-bg) !important;
-  line-height: 1.55;
-  letter-spacing: -0.01em;
+  background: var(--st-bg);
 }
-
-.v-application {
-  background: transparent !important;
-}
-
-::-webkit-scrollbar {
-  width: 9px;
-}
-
-::-webkit-scrollbar-track {
-  background: #e9edf1;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(var(--st-primary-rgb), 0.35);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--st-primary-rgb), 0.5);
-}
+.v-btn.v-btn--elevated, .v-btn-toggle { box-shadow: none; }
+.v-btn:not(.v-btn--icon) { font-weight: 600; }
+.v-card-title { font-weight: 600; }
+.v-field--variant-outlined { background-color: var(--st-surface); }
+.v-field--variant-outlined .v-field__outline { --v-field-border-opacity: .3; }
+.v-btn-toggle .v-btn--active { background: var(--st-soft-fill); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 .st-page-shell {
-  width: min(1260px, 100%);
+  width: min(var(--st-page-width), 100%);
   margin: 0 auto;
 }
 
@@ -113,10 +72,11 @@ body {
 
 .st-page-title {
   margin: 0;
-  font-size: clamp(1.45rem, 1.25rem + 0.7vw, 1.95rem);
-  font-weight: 800;
+  font-size: clamp(1.7rem, 1.3rem + 1.25vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.16;
   letter-spacing: -0.02em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--st-text);
   font-family: var(--st-font-display);
 }
 
@@ -158,14 +118,7 @@ body {
   cursor: pointer;
 }
 
-.st-lift {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.st-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--st-hover-shadow) !important;
-}
+.st-clickable:hover { border-color: var(--st-border-strong) !important; }
 
 .st-stack-avatar {
   border: 2px solid rgb(var(--v-theme-surface));
@@ -183,28 +136,6 @@ body {
 .st-avatar-initial-sm { font-size: 9px; }
 .st-avatar-initial-md { font-size: 11px; }
 .st-avatar-initial-lg { font-size: 12px; }
-
-@media (max-width: 600px) {
-  .st-header-row {
-    margin-bottom: 16px;
-    gap: 12px;
-  }
-
-  .st-page-subtitle {
-    font-size: 0.98rem;
-  }
-}
-
-/* Headings and dense labels share the display font for a cleaner hierarchy. */
-.st-page-title,
-.brand-name,
-.lh-name,
-.pc-name,
-.focus-name,
-.round-intel-title,
-.replay-stage-header .text-h6 {
-  font-family: var(--st-font-display);
-}
 
 /* Keep flex controls separated on Vuetify versions that only ship ga-* utilities. */
 .gap-1 { gap: 4px; }
@@ -237,7 +168,4 @@ body {
   .st-page-shell .v-select .v-field__input { font-size: .85rem; }
   .v-chip { max-width: 100%; }
   .v-chip .v-chip__content { min-width: 0; }
-}
-@media (hover: none) {
-  .st-lift:hover { transform: none; }
 }
