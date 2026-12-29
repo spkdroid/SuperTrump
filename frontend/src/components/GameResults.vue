@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="open" fullscreen transition="fade-transition" aria-label="Game results">
     <div class="winner-overlay" :class="{ revealing: reveal }">
-      <div v-if="celebrating || winnerShown" class="confetti" aria-hidden="true">
+      <div v-if="cheering" class="confetti" aria-hidden="true">
         <i v-for="(style, i) in confetti" :key="i" :style="style" />
       </div>
       <div class="winner-content">
@@ -18,15 +18,15 @@
             <h2 v-for="player in call.players" :key="player.player_id" class="pop">{{ player.player_name }}</h2>
           </div>
         </div>
-        <div v-else class="stage" :class="{ celebrating, won: winnerShown }" :aria-live="reveal ? 'polite' : undefined">
-          <CheerDancer v-if="celebrating" />
-          <div>
+        <div v-else class="stage" :class="{ celebrating: cheering, won: winnerShown }" :aria-live="reveal ? 'polite' : undefined">
+          <CheerDancer v-if="cheering" />
+          <div class="winner-text">
             <v-icon aria-hidden="true" size="42" class="cup">mdi-trophy-outline</v-icon>
             <small>{{ champions.length > 1 ? 'Joint winners' : 'Winner' }}</small>
             <h2 v-for="player in shownChampions" :key="player.player_id">{{ player.player_name }}</h2>
             <strong v-if="champions.length">{{ formatScore(champions[0].current_score) }}</strong>
           </div>
-          <CheerDancer v-if="celebrating" mirror />
+          <CheerDancer v-if="cheering" mirror />
         </div>
         <v-btn v-if="!reveal" size="small" variant="outlined" rounded="lg" :aria-pressed="celebrating"
           @click="toggleCelebration">
@@ -98,6 +98,7 @@ import { playWinnerSound, soundEnabled } from '@/utils/sound'
 import { playReveal, playSummary, stopAnnouncer, summaryState } from '@/utils/announcer'
 import { revealClips, silentTimes } from '@/utils/reveal'
 import { gameSummary } from '@/utils/game-summary'
+import cheerImage from '@/assets/sideline.webp'
 import CheerDancer from './CheerDancer.vue'
 import PlaceMedal from './PlaceMedal.vue'
 
@@ -146,6 +147,7 @@ const isShown = player => !reveal.value || shown.value.has(player.player_id)
 const placeShown = place => place.players.some(isShown)
 const shownChampions = computed(() => champions.value.filter(isShown))
 const winnerShown = computed(() => Boolean(reveal.value) && shownChampions.value.length > 0)
+const cheering = computed(() => celebrating.value || winnerShown.value)
 const call = computed(() => {
   if (calling.value) return { label: LABELS[calling.value], players: atRank(calling.value).filter(isShown) }
   const round = reveal.value === 'last-round' && props.rounds.at(-1)
@@ -158,6 +160,7 @@ const call = computed(() => {
 
 async function startReveal() {
   const run = ++revealRun
+  new Image().src = cheerImage // ready before the winner is named
   calling.value = 0
   shown.value = new Set()
   entering.value = false
@@ -180,6 +183,7 @@ function finishReveal(animate) {
   revealTimers = []
   stopAnnouncer()
   entering.value = animate
+  celebrating.value = winnerShown.value // keep cheering once the winner is out
   reveal.value = ''
 }
 
@@ -221,11 +225,18 @@ h1 { font-size: 1.05rem; }
 .stage { margin: 18px 0; }
 .stage.celebrating {
   display: grid;
-  grid-template-columns: 30% minmax(0, 1fr) 30%;
-  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+  justify-items: center;
 }
+/* A cheerleader on each side of the cup, with the names and score below */
+.celebrating .dancer { grid-row: 1 / 3; width: clamp(80px, 26vw, 130px); }
+.celebrating .dancer:first-child { grid-column: 1; }
+.celebrating .dancer:last-child { grid-column: 3; }
+.celebrating .winner-text { display: contents; }
+.celebrating .winner-text > * { grid-column: 1 / -1; }
+.celebrating .cup { grid-area: 1 / 2; align-self: end; }
+.celebrating small { grid-area: 2 / 2; }
 .stage h2 { font: bold clamp(2rem, 7vw, 3rem)/1.1 var(--st-font-display); margin-block: 5px; }
-.celebrating h2 { font-size: clamp(1.1rem, 4vw, 1.6rem); }
 .stage strong { font-size: 1.6rem; }
 .stage strong, .cup { color: #ffde91; }
 .cup { margin-bottom: 6px; }
@@ -266,6 +277,7 @@ footer { margin-top: 18px; }
   .revealing header { grid-column: 1 / -1; }
   .revealing .stage { grid-row: 2 / 4; min-height: 0; }
   .revealing .podium { align-self: end; margin-block: 8px; }
+  .revealing .dancer { width: 80px; }
   .revealing .place-1 { min-height: 48vh; }
   .revealing .place-2 { min-height: 40vh; }
   .revealing .place-3 { min-height: 34vh; }
