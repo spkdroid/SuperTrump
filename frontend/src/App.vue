@@ -15,7 +15,7 @@
       <!-- Brand Header -->
       <div class="nav-brand" :class="{ 'nav-brand-rail': !compact && rail }">
         <div class="brand-icon-wrap">
-          <img src="/logo/jester.png" alt="Super Trump logo" class="brand-logo-img" />
+          <img src="/logo/jester-192.jpg" alt="Super Trump logo" class="brand-logo-img" />
         </div>
         <transition name="brand-fade">
           <div v-if="compact || !rail" class="brand-text-wrap">
@@ -73,7 +73,7 @@
       <v-app-bar-nav-icon aria-label="Toggle navigation" variant="text"
         @click="compact ? drawer = !drawer : rail = !rail" />
       <div class="app-bar-logo-wrap mr-2">
-        <img src="/logo/jester.png" alt="Super Trump logo" class="app-bar-logo-img" />
+        <img src="/logo/jester-192.jpg" alt="Super Trump logo" class="app-bar-logo-img" />
       </div>
       <v-app-bar-title class="ms-1">
         <span class="font-weight-bold text-on-surface">Super Trump</span>

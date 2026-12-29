@@ -3,13 +3,13 @@ import { createPinia } from 'pinia'
 import { createVuetify } from 'vuetify'
 import router from './router'
 import App from './App.vue'
+import { icons } from './icons'
 
 import 'vuetify/styles'
-import '@mdi/font/css/materialdesignicons.css'
 import './styles/theme.css'
 
 const vuetify = createVuetify({
-  icons: { defaultSet: 'mdi' },
+  icons,
   theme: {
     defaultTheme: 'supertrump-light',
     themes: {

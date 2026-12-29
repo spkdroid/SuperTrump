@@ -4,7 +4,7 @@
       <v-card class="st-panel login-card" color="surface" rounded="xl" elevation="0">
         <div class="login-hero pa-6 pb-4">
           <div class="brand-icon-wrap mb-3">
-            <img src="/logo/jester.png" alt="Super Trump logo" class="brand-logo-img" />
+            <img src="/logo/jester-192.jpg" alt="Super Trump logo" class="brand-logo-img" />
           </div>
           <h1 class="st-page-title mb-1">Welcome to Super Trump</h1>
           <p class="st-page-subtitle mb-0">
