@@ -16,11 +16,30 @@ export function getAudioContext() {
     audioContext = new AudioContextCtor()
   }
 
-  if (audioContext.state === 'suspended') {
+  // Safari also uses 'interrupted', for example after a call or a locked screen
+  if (audioContext.state !== 'running') {
     audioContext.resume().catch(() => {})
   }
 
   return audioContext
+}
+
+// Waits until sound can really be heard. If the browser keeps it blocked, the
+// context is dropped so that the next tap starts with a fresh one.
+export async function waitForAudio(ctx) {
+  if (ctx.state !== 'running') {
+    await Promise.race([ctx.resume().catch(() => {}), new Promise((done) => setTimeout(done, 1500))])
+  }
+  if (ctx.state === 'running') return
+  if (audioContext === ctx) audioContext = null
+  ctx.close().catch(() => {})
+  throw new Error('the browser is blocking sound')
+}
+
+// iPhones mute web page sound when the silent switch is on, unless the page says
+// it is playing media. Only speech does this; tap sounds still respect the switch.
+export function setSpeechMode(on) {
+  if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'
 }
 
 function playTone({ frequency, start, duration, type = 'sine', gain = 0.04 }) {

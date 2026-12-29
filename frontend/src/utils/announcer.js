@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { getAudioContext, soundEnabled } from './sound'
+import { getAudioContext, setSpeechMode, soundEnabled, waitForAudio } from './sound'
 import { PHRASES, nameClipId, roundClips } from './voice-lines'
 
 const urls = import.meta.glob('../assets/voice/*.mp3', { eager: true, query: '?url', import: 'default' })
@@ -38,6 +38,7 @@ export function stopAnnouncer() {
   latest += 1
   playing.forEach((source) => source.stop())
   playing = []
+  setSpeechMode(false)
   summaryState.value = 'idle'
 }
 
@@ -45,7 +46,11 @@ export function stopAnnouncer() {
 // last clip's source, or null if something else took over while loading.
 async function playClips(ctx, clips, delay) {
   const request = latest
-  const loaded = await Promise.all(clips.map(({ id }) => loadClip(ctx, id)))
+  setSpeechMode(true)
+  const [loaded] = await Promise.all([
+    Promise.all(clips.map(({ id }) => loadClip(ctx, id))),
+    waitForAudio(ctx),
+  ])
   if (request !== latest || !soundEnabled.value) return null
   let at = ctx.currentTime + delay
   playing = loaded.map((buffer, i) => {
@@ -56,7 +61,9 @@ async function playClips(ctx, clips, delay) {
     at += buffer.duration + clips[i].pause
     return source
   })
-  return playing.at(-1)
+  const last = playing.at(-1)
+  last.onended = () => { if (request === latest) stopAnnouncer() }
+  return last
 }
 
 // Sound problems must never get in the way of scoring, so they are only logged.
@@ -68,6 +75,7 @@ export async function announceRound(round, delay = 0.35) {
     await playClips(ctx, roundClips(round).map((id) => ({ id, pause: GAP })), delay)
   } catch (err) {
     console.warn('Round announcement skipped:', err.message)
+    setSpeechMode(false)
   }
 }
 
@@ -82,11 +90,10 @@ export async function playSummary(clips) {
     const last = await playClips(ctx, clips, 0.1)
     if (!last) return true
     summaryState.value = 'playing'
-    last.onended = () => { if (request === latest) summaryState.value = 'idle' }
     return true
   } catch (err) {
     console.warn('Game summary skipped:', err.message)
-    if (request === latest) summaryState.value = 'idle'
+    if (request === latest) stopAnnouncer()
     return false
   }
 }

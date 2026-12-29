@@ -102,7 +102,7 @@ const summary = computed(() => (props.game.status === 'completed'
 const summaryFailed = ref(false)
 const summaryNote = computed(() => {
   if (!soundEnabled.value) return 'Turn sound on to hear the summary'
-  if (summaryFailed.value) return 'The summary could not be played. Try again.'
+  if (summaryFailed.value) return 'Your browser blocked the sound. Tap play again, and check that this site is allowed to play audio.'
   return `“${summary.value.script.title}”`
 })
 async function toggleSummary() {
